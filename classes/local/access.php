@@ -59,6 +59,26 @@ final class access {
     }
 
     /**
+     * Staff who may know how one student is doing: not suspended, and with separate groups only from the same group.
+     *
+     * @param \cm_info $cm the quiz
+     * @param int $userid the student
+     * @return \stdClass[] users
+     */
+    public static function staff_of(\cm_info $cm, int $userid): array {
+        $staff = get_enrolled_users($cm->context, 'quizaccess/revise:viewreport', 0, 'u.*', null, 0, 0, true);
+        unset($staff[$userid]);
+        if (groups_get_activity_groupmode($cm) != SEPARATEGROUPS) {
+            return $staff;
+        }
+        $groups = fn($id) => groups_get_all_groups($cm->course, $id, $cm->groupingid, 'g.id', false, true);
+        $own = $groups($userid);
+        // Somebody in no group shares none, so only staff who see all groups are left.
+        return array_filter($staff, fn($user) => has_capability('moodle/site:accessallgroups', $cm->context, $user)
+            || array_intersect_key($own, $groups($user->id)));
+    }
+
+    /**
      * A staff right of somebody who is not suspended in the course.
      *
      * @param string $capability the right

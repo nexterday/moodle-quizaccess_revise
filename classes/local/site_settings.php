@@ -79,8 +79,7 @@ final class site_settings {
      */
     public static function apply(settings $settings): settings {
         if (self::is_locked('preset') && $settings->preset !== self::preset()) {
-            $settings = settings::from_preset(self::preset())->with([
-                'topicsource' => $settings->topicsource,
+            $settings = settings::from_preset(self::preset())->with($settings->of_quiz() + [
                 'intro' => $settings->intro,
                 'hiddenintro' => $settings->hiddenintro,
             ]);

@@ -107,12 +107,50 @@ final class student_page {
      */
     public function next_attempt(): int {
         $quiz = $this->quizobj->get_quiz();
-        $closed = $quiz->timeclose && $this->now > $quiz->timeclose;
         $last = (int) ($this->attempt->attempt ?? 0);
-        if (!$last || $closed || ($quiz->attempts && $last >= $quiz->attempts)) {
+        if (!$last || $this->is_over()) {
             return 0;
         }
         return quiz_get_user_attempt_unfinished((int) $quiz->id, $this->userid) ? 0 : $last + 1;
+    }
+
+    /**
+     * Whether there is no further attempt to come, so that the topics are for revising only.
+     *
+     * @return bool
+     */
+    public function is_over(): bool {
+        $quiz = $this->quizobj->get_quiz();
+        $closed = $quiz->timeclose && $this->now > $quiz->timeclose;
+        return $closed || ($quiz->attempts && $this->attempt && $this->attempt->attempt >= $quiz->attempts);
+    }
+
+    /**
+     * Where somebody finds help who was sent to the same topic before.
+     *
+     * @param stop $stop the stop
+     * @return \cm_info|null the activity the teacher chose, if this student can open it
+     */
+    public function help(stop $stop): ?\cm_info {
+        $cmid = $this->settings->help;
+        // With hidden results everybody meets the topics again and again, which says nothing about this student.
+        if (!$cmid || $this->decision->path->level === verdict::NOTHING) {
+            return null;
+        }
+        if ($this->gate->catalogue->state($cmid, 0) !== catalogue::OPEN) {
+            return null;
+        }
+        return isset(gate::repeated($this->attempt)[$stop->topicid]) ? $this->cm->get_modinfo()->get_cm($cmid) : null;
+    }
+
+    /**
+     * Whether the topic can be written into a new discussion for the student.
+     *
+     * @param \cm_info $cm the activity for help
+     * @return bool
+     */
+    public static function can_prefill(\cm_info $cm): bool {
+        return $cm->modname === 'forum' && has_capability('mod/forum:startdiscussion', $cm->context);
     }
 
     /**

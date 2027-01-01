@@ -99,10 +99,10 @@ final class quiz_fields {
             return $old;
         }
         if ($preset !== self::OWN) {
-            // A preset brings its own values. Where the topics come from belongs to the questions and stays.
+            // A preset brings its own values. What was chosen on the page of the topics stays.
             return $preset === $old->preset && !$old->is_changed()
                 ? $old
-                : settings::from_preset($preset)->with(['topicsource' => $old->topicsource]);
+                : settings::from_preset($preset)->with($old->of_quiz());
         }
         $changes = [];
         foreach ([...array_keys(self::choices()), 'intro', 'hiddenintro'] as $name) {

@@ -72,6 +72,7 @@ final class map_view implements \renderable, \templatable {
             'unused' => array_map(fn($topic) => $this->topic($topic, true), $byhand ? [] : $page->map->unused($topics)),
             'hasunused' => !$byhand && $page->map->unused($topics),
             'addtopic' => $byhand ? teacher_page::url($cmid, 'topic')->out(false) : '',
+            'help' => $this->help(),
             'tryout' => $ready ? teacher_page::url($cmid, 'tryout')->out(false) : '',
             'copy' => teacher_page::url($cmid, 'copy')->out(false),
         ];
@@ -95,6 +96,27 @@ final class map_view implements \renderable, \templatable {
             ];
         }
         return $sources;
+    }
+
+    /**
+     * Activities to choose from for "Ask for help", grouped by section.
+     *
+     * @return array
+     */
+    private function help(): array {
+        $sections = [];
+        foreach ($this->page->catalogue->options() as $name => $options) {
+            $activities = [];
+            foreach ($options as $value => $title) {
+                // Chapters and entries are no places to ask.
+                if (str_ends_with($value, '-0')) {
+                    $chosen = $value === $this->page->settings->help . '-0';
+                    $activities[] = ['value' => $value, 'title' => $title, 'chosen' => $chosen];
+                }
+            }
+            $sections[] = ['name' => $name, 'activities' => $activities];
+        }
+        return $sections;
     }
 
     /**

@@ -57,6 +57,9 @@ if ($action !== '') {
     if ($action === 'source') {
         $source = required_param('source', PARAM_ALPHA);
         store::save((int) $page->cm->instance, $page->enabled, $page->settings->with(['topicsource' => $source]));
+    } else if ($action === 'help') {
+        $target = $page->catalogue->parse(required_param('help', PARAM_ALPHANUMEXT));
+        store::save((int) $page->cm->instance, $page->enabled, $page->settings->with(['help' => $target[0] ?? 0]));
     } else if ($action === 'up') {
         $page->map->move_up($id);
     } else if ($action === 'add') {

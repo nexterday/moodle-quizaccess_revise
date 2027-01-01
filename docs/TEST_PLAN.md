@@ -96,6 +96,18 @@ Without `public/` on Moodle 5.0. A pass ends with `OK` and shows no skipped or r
 - [ ] **TP-37 Foreign stop.** Change `stop=` in the address to a number of somebody else. The own path appears. Automatic: `student_page_test`.
 - [ ] **TP-38 Film.** A film that starts at 3:25 plays from there, as an uploaded file and on YouTube.
 
+### Help, messages and the last attempt
+
+- [ ] **TP-39 No attempt left.** One attempt allowed. After it the path says that no further attempt follows, and the topics can still be opened. The same after the quiz has closed. Automatic: `help_test`.
+- [ ] **TP-40 Ask for help.** As Tomas, choose a forum under "Ask for help". Mara misses friction once: no button. She misses it again: the button is there. Automatic: `path.feature`, `help_test`.
+- [ ] **TP-41 The topic is told only on request.** Without the tick the forum opens empty. With it the new discussion names topic and quiz, and nothing is posted before Mara sends it. Automatic: `path.feature`.
+- [ ] **TP-42 Help cannot be opened.** Hide the forum, or restrict it. The button is gone. Automatic: `help_test`.
+- [ ] **TP-43 After marking.** Mara's essay is marked. Ten minutes later and after cron she has one message with a link to her path, also when three answers were marked one after the other. Automatic: `help_test`.
+- [ ] **TP-44 Marked, but results are hidden.** No message. Automatic: `help_test`.
+- [ ] **TP-45 Same topic again and again.** With "Tell staff after" at 2 rounds, the third path with friction sends one message to the teachers, not more. A name such as `<b>Ann</b>` appears as typed. Automatic: `help_test`.
+- [ ] **TP-46 Tutors of other groups.** Separate groups: only tutors of Mara's group and staff who see all groups get the message. Without a group only the latter. A suspended tutor gets none. Automatic: `help_test`.
+- [ ] **TP-47 Results are hidden for everybody.** Four attempts in a row: no message to staff and no button for help, because the topics say nothing about the person. Automatic: `help_test`.
+
 ## Tracing a fault
 
 - `quizaccess_revise` holds one row for each quiz, with the settings as JSON. A text that cannot be read counts as "Gentle", which keeps nobody out.

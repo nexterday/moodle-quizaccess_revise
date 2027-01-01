@@ -18,6 +18,7 @@ namespace quizaccess_revise\local;
 
 use mod_quiz\quiz_attempt;
 use mod_quiz\quiz_settings;
+use quizaccess_revise\task\tell_staff;
 
 defined('MOODLE_INTERNAL') || die();
 
@@ -191,10 +192,37 @@ final class gate {
                 'proof' => $begun ? $path->proof : $this->settings->proof,
                 'timeopens' => $begun ? $path->timeopens : self::opens($attempt, $this->settings),
             ], $stops);
+            if (!$path && $level !== verdict::NOTHING) {
+                $this->tell_staff($attempt, array_column($stops, 0));
+            }
             return paths::find((int) $attempt->id);
         } finally {
             $lock->release();
         }
+    }
+
+    /**
+     * Lets staff know when somebody comes back to the same topic too often. It is sent later, so nobody waits for it here.
+     *
+     * @param \stdClass $attempt the attempt
+     * @param topic[] $topics topics of the new path
+     */
+    private function tell_staff(\stdClass $attempt, array $topics): void {
+        $rounds = $this->settings->tellstaff;
+        if ($rounds && array_intersect_key(self::repeated($attempt, $rounds), array_column($topics, null, 'id'))) {
+            \core\task\manager::queue_adhoc_task(tell_staff::for_attempt((int) $attempt->id));
+        }
+    }
+
+    /**
+     * Topics this person had before in this quiz and has missed again.
+     *
+     * @param \stdClass $attempt the attempt the present path follows
+     * @param int $rounds how often at least
+     * @return int[] topic id => how often before
+     */
+    public static function repeated(\stdClass $attempt, int $rounds = 1): array {
+        return array_filter(paths::before($attempt)[1], fn($count) => $count >= $rounds);
     }
 
     /**

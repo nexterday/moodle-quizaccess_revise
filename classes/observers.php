@@ -17,7 +17,9 @@
 namespace quizaccess_revise;
 
 use core\event\course_reset_ended;
+use mod_quiz\event\question_manually_graded;
 use quizaccess_revise\local\paths;
+use quizaccess_revise\task\tell_student;
 
 /**
  * Reacts to events of Moodle.
@@ -28,6 +30,25 @@ use quizaccess_revise\local\paths;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 final class observers {
+    /** @var int Seconds to wait, because somebody who marks an attempt usually goes on with its next question. */
+    private const PAUSE = 10 * MINSECS;
+
+    /**
+     * An answer was marked by a person. If it was the last one that waited, the student hears that there are topics.
+     *
+     * @param question_manually_graded $event the event
+     */
+    public static function question_manually_graded(question_manually_graded $event): void {
+        global $DB;
+        // Most quizzes do not use the rule, and marking must not get slower for them.
+        if (!$DB->record_exists('quizaccess_revise', ['quizid' => $event->other['quizid'], 'enabled' => 1])) {
+            return;
+        }
+        $task = tell_student::for_attempt((int) $event->other['attemptid']);
+        $task->set_next_run_time(time() + self::PAUSE);
+        \core\task\manager::queue_adhoc_task($task, true);
+    }
+
     /**
      * A reset deletes the attempts of a quiz in one go, without a word about single ones. Their paths go too.
      *
