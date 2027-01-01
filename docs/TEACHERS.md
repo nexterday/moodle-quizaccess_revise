@@ -28,7 +28,7 @@ You can change the source later. The lists are kept apart, so going back brings 
 
 Any activity of the course can be material, also a single chapter of a book or an entry of a glossary. The order counts: students get the first piece they can open. If one is hidden, restricted or deleted, the next one takes its place. If none is left, the topic is left out and nobody gets stuck.
 
-For a film, **Start of the film at** tells students where to begin.
+For a film, **Start of the film at** tells students where to begin. Films on YouTube and most uploaded files start there by themselves. WebM and Ogg files start at the beginning, because the player that Moodle uses for them does not know a start time.
 
 ## When a topic is done
 

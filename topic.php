@@ -37,7 +37,7 @@ $page = teacher_page::open($cm, 'topic', $id ? 'topic_edit' : 'topic_add', ['top
 if ($page->settings->topicsource !== settings::TOPICS_HAND) {
     redirect($page->home());
 }
-$form = new topic($PAGE->url, ['places' => $page->places]);
+$form = new topic($PAGE->url, ['places' => $page->places()]);
 if ($id) {
     $topic = $page->map->require_topic($id);
     $form->set_data(['name' => $topic->name, 'slotids' => $topic->slotids]);

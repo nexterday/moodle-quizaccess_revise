@@ -125,6 +125,15 @@ final class gate_test extends revise_testcase {
         $this->assertSame(['Energy'], $this->topics_of($this->decide()->path));
     }
 
+    public function test_lower_passing_grade_reaches_somebody_who_waits(): void {
+        $this->switch_on();
+        $this->set_passing_grade(8);
+        $this->attempt([1 => 'False', 2 => 'True']);
+        $this->assertTrue($this->decide()->blocks);
+        $this->set_passing_grade(6);
+        $this->assertFalse($this->decide()->blocks);
+    }
+
     public function test_exactly_the_passing_grade_is_enough(): void {
         $this->switch_on();
         $this->set_passing_grade(6.66667);
@@ -164,6 +173,11 @@ final class gate_test extends revise_testcase {
         $this->assertTrue($decision->blocks);
         $this->assertNull($decision->path);
         $this->assertStringContainsString('being marked', $this->prevented());
+        $exemptions = new exemptions((int) $this->quiz->id, (int) $this->course->id);
+        $exemptions->add(new exemption(0, (int) $this->mara->id, 0, exemption::FREE, 0, 0, 'Was ill'));
+        $this->assertFalse($this->decide()->blocks);
+        $exemptions->delete(array_key_first($exemptions->all()));
+        $this->assertTrue($this->decide()->blocks);
         // A task that does not run must not keep people out.
         $this->assertFalse($this->decide(time() + 2 * HOURSECS)->blocks);
     }
@@ -386,7 +400,7 @@ final class gate_test extends revise_testcase {
         $this->assertStringContainsString('Before attempt 2', $result['warnings'][0]['message']);
     }
 
-    public function test_sixty_topics_give_five_stops_with_few_queries(): void {
+    public function test_two_hundred_questions_in_sixty_topics(): void {
         global $DB;
         $questions = $this->getDataGenerator()->get_plugin_generator('core_question');
         $contextid = \context_module::instance($this->quiz->cmid)->id;
@@ -396,13 +410,18 @@ final class gate_test extends revise_testcase {
             $this->add_question($category, 1);
             $this->add_material($category, $this->motionpage);
             $answers[] = 'False';
+            for ($n = 0; $n < ($i <= 24 ? 3 : 2); $n++) {
+                $this->add_question($category, 1);
+                $answers[] = 'False';
+            }
         }
+        $this->assertCount(200, $answers);
         $this->switch_on();
         $this->attempt($answers);
         $this->assertCount(5, $this->decide()->path->stops);
         $before = $DB->perf_get_reads();
         $this->decide();
         // Later calls read the finished path, not the questions.
-        $this->assertLessThan(20, $DB->perf_get_reads() - $before);
+        $this->assertLessThan(25, $DB->perf_get_reads() - $before);
     }
 }

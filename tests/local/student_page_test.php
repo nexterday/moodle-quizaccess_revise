@@ -227,6 +227,24 @@ final class student_page_test extends revise_testcase {
         $this->assertNull($this->content((int) $book->cmid, 0));
     }
 
+    public function test_address_nobody_can_read_leaves_the_link(): void {
+        $address = 'https://example.com:99999/film.mp4';
+        $url = ['course' => $this->course->id, 'name' => 'Broken film', 'externalurl' => $address];
+        $film = $this->getDataGenerator()->create_module('url', $url);
+        $third = $this->getDataGenerator()->get_plugin_generator('core_question')->create_question_category([
+            'contextid' => \context_module::instance($this->quiz->cmid)->id,
+            'name' => 'Springs',
+        ]);
+        $this->add_question($third, 9);
+        $this->add_material($third, (int) $film->cmid);
+        $this->switch_on();
+        $this->attempt([1 => 'False', 2 => 'False', 3 => 'False']);
+        $current = array_values(array_filter($this->view($this->student_page())['stops'], fn($stop) => $stop['panel']))[0];
+        $this->assertDebuggingCalled();
+        $this->assertNull($current['panel']['content']);
+        $this->assertNotNull($current['panel']['check']);
+    }
+
     /**
      * Content of an activity beside the path.
      *

@@ -56,7 +56,7 @@ final class exempt_form extends \moodleform {
         $mform->addElement('select', 'stops', get_string('exempt_stops', 'quizaccess_revise'), array_combine($numbers, $numbers));
         $mform->hideIf('stops', 'kind', 'neq', exemption::SHORT);
         $mform->addElement('text', 'reason', get_string('exempt_reason', 'quizaccess_revise'), ['size' => 50, 'maxlength' => 255]);
-        $mform->setType('reason', PARAM_TEXT);
+        $mform->setType('reason', PARAM_RAW_TRIMMED);
         $mform->addRule('reason', null, 'required', null, 'client');
         $mform->addRule('reason', get_string('maximumchars', '', 255), 'maxlength', 255, 'client');
         $this->add_action_buttons();

@@ -109,9 +109,21 @@ final class access {
      * @return bool
      */
     public static function can_see_student(\cm_info $cm, int $userid): bool {
+        return (bool) self::visible($cm, [$userid]);
+    }
+
+    /**
+     * Those of some students the signed-in person may see.
+     *
+     * @param \cm_info $cm the quiz
+     * @param int[] $userids the students
+     * @return int[]
+     */
+    public static function visible(\cm_info $cm, array $userids): array {
         global $DB;
         [$sql, $params] = self::students_sql($cm, false);
-        return $DB->record_exists_select('user', "id = :revisestudent AND id IN ($sql)", $params + ['revisestudent' => $userid]);
+        [$in, $ids] = $DB->get_in_or_equal(array_unique($userids), SQL_PARAMS_NAMED, 'revisestudent', true, 0);
+        return array_map('intval', $DB->get_fieldset_select('user', 'id', "id $in AND id IN ($sql)", $params + $ids));
     }
 
     /**

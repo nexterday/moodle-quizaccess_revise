@@ -40,6 +40,9 @@ final class map_copier {
     /** @var int number of pieces of material that were taken over */
     public int $materials = 0;
 
+    /** @var place[]|null places of the old quiz, read once for all topics */
+    private ?array $oldplaces = null;
+
     /**
      * Prepares a copy between two quizzes. Rights on both are checked by the caller.
      *
@@ -112,7 +115,8 @@ final class map_copier {
             }
         }
         $entries = [];
-        foreach (places::of_quiz((int) $this->from->instance, $this->from->context) as $place) {
+        $this->oldplaces ??= places::of_quiz((int) $this->from->instance, $this->from->context);
+        foreach ($this->oldplaces as $place) {
             if (!$place->random && in_array($place->slotid, $topic->slotids, true)) {
                 $entries = [...$entries, ...array_column($place->questions, 'entryid')];
             }

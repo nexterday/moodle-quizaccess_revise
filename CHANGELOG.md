@@ -4,6 +4,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.0.0] - 2027-01-01
+
+First release, for Moodle 5.0 to 5.3.
+
 ### Added
 - Settings of a quiz: one switch and three starting points (gentle, work first, mastery).
 - After an attempt, students get a path: the topics they missed, most lost marks first, with material beside it and a short check for each.

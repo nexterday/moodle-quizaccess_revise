@@ -68,7 +68,7 @@ if ($action !== '') {
         $topicid = $page->map->ensure(
             required_param('topicid', PARAM_INT),
             required_param('sourceid', PARAM_INT),
-            $page->places,
+            $page->places(),
         );
         $title = $page->catalogue->title(...$target);
         $page->map->save_material(new material(0, $topicid, $target[0], $target[1], 0, $title, 5, '', []));

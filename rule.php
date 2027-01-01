@@ -27,6 +27,7 @@ use mod_quiz\local\access_rule_base;
 use mod_quiz\quiz_settings;
 use quizaccess_revise\form\quiz_fields;
 use quizaccess_revise\local\access;
+use quizaccess_revise\local\decision;
 use quizaccess_revise\local\gate;
 use quizaccess_revise\local\settings;
 use quizaccess_revise\local\store;
@@ -43,6 +44,9 @@ use quizaccess_revise\output\notice;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class quizaccess_revise extends access_rule_base {
+    /** @var decision[] what was decided on this page: attempt and its last change => decision */
+    private array $decisions = [];
+
     #[\Override]
     public static function make(quiz_settings $quizobj, $timenow, $canignoretimelimits) {
         return empty($quizobj->get_quiz()->revise_enabled) ? null : new self($quizobj, $timenow);
@@ -54,8 +58,7 @@ class quizaccess_revise extends access_rule_base {
         if (!$lastattempt || ($allowed && $numprevattempts >= $allowed)) {
             return false;
         }
-        $gate = new gate($this->quizobj, store::of_quiz($this->quiz), (int) $lastattempt->userid);
-        $decision = $gate->decide_safely($lastattempt, $this->timenow);
+        $decision = $this->decide($lastattempt);
         return $decision->blocks
             ? notice::waits($decision, (int) $lastattempt->attempt + 1, (int) $this->quizobj->get_cmid())
             : false;
@@ -134,10 +137,25 @@ class quizaccess_revise extends access_rule_base {
         if (!$attempt || quiz_get_user_attempt_unfinished($quizid, $userid)) {
             return '';
         }
-        $decision = (new gate($this->quizobj, store::of_quiz($this->quiz), $userid))->decide_safely($attempt, $this->timenow);
+        $decision = $this->decide($attempt);
         $allowed = (int) $this->quiz->attempts;
         $waits = $decision->blocks && (!$allowed || $attempt->attempt < $allowed);
         // While it waits, the reason stands at the place of the button already.
         return $waits ? '' : notice::offer($decision, (int) $this->quizobj->get_cmid());
+    }
+
+    /**
+     * Decides about an attempt. The quiz page asks twice, for the button and for the text above it.
+     *
+     * @param stdClass $attempt the last attempt
+     * @return decision
+     */
+    private function decide(stdClass $attempt): decision {
+        $key = "$attempt->id-$attempt->state-$attempt->timemodified";
+        if (!isset($this->decisions[$key])) {
+            $gate = new gate($this->quizobj, store::of_quiz($this->quiz), (int) $attempt->userid);
+            $this->decisions[$key] = $gate->decide_safely($attempt, $this->timenow);
+        }
+        return $this->decisions[$key];
     }
 }

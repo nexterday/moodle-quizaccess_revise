@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 264" role="img" aria-labelledby="t">
+<title id="t">Three steps. A student lost two marks in free fall and one in friction, none in energy. The list has free fall first, then friction, then attempt 2. When both are done, attempt 2 is open.</title>
+<g font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace">
+<rect x="2" y="16" width="284" height="242" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<rect x="16" y="4" width="140" height="24" fill="#ffffff"/>
+<text x="24" y="22" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start" xml:space="preserve">1 The result</text>
+<text x="20" y="74" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">Free fall</text>
+<rect x="202" y="60" width="19" height="17" fill="none" stroke="#b42318" stroke-width="2"/>
+<rect x="228" y="60" width="19" height="17" fill="none" stroke="#b42318" stroke-width="2"/>
+<text x="20" y="107" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">Friction</text>
+<rect x="202" y="93" width="19" height="17" fill="#1f2328" stroke="#1f2328" stroke-width="2"/>
+<rect x="228" y="93" width="19" height="17" fill="none" stroke="#b42318" stroke-width="2"/>
+<text x="20" y="140" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">Energy</text>
+<rect x="202" y="126" width="19" height="17" fill="#1f2328" stroke="#1f2328" stroke-width="2"/>
+<rect x="228" y="126" width="19" height="17" fill="#1f2328" stroke="#1f2328" stroke-width="2"/>
+<text x="20" y="208" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">Three marks are lost</text>
+<text x="20" y="231" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">in two topics.</text>
+<path d="M303 147l-12-9v18z" fill="#59636e"/>
+<rect x="308" y="16" width="284" height="242" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<rect x="322" y="4" width="119" height="24" fill="#ffffff"/>
+<text x="330" y="22" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start" xml:space="preserve">2 The list</text>
+<path d="M342 79V90" fill="none" stroke="#8c959f" stroke-width="2.4" stroke-dasharray="3 4"/>
+<circle cx="342" cy="68" r="9" fill="none" stroke="#0f766e" stroke-width="2.4"/>
+<circle cx="342" cy="68" r="3.5" fill="#0f766e"/>
+<text x="364" y="73" font-size="16" font-weight="700" fill="#1f2328" text-anchor="start" xml:space="preserve">Free fall</text>
+<path d="M342 112V123" fill="none" stroke="#8c959f" stroke-width="2.4" stroke-dasharray="3 4"/>
+<circle cx="342" cy="101" r="9" fill="none" stroke="#8c959f" stroke-width="2.4"/>
+<text x="364" y="106" font-size="16" font-weight="400" fill="#59636e" text-anchor="start" xml:space="preserve">Friction</text>
+<rect x="333" y="125" width="18" height="18" rx="3" fill="none" stroke="#8c959f" stroke-width="2.4"/>
+<text x="364" y="139" font-size="16" font-weight="400" fill="#59636e" text-anchor="start" xml:space="preserve">Attempt 2</text>
+<text x="326" y="208" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">Most lost marks first.</text>
+<text x="326" y="231" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">Energy is not in it.</text>
+<path d="M609 147l-12-9v18z" fill="#59636e"/>
+<rect x="614" y="16" width="284" height="242" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<rect x="628" y="4" width="201" height="24" fill="#ffffff"/>
+<text x="636" y="22" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start" xml:space="preserve">3 The next attempt</text>
+<path d="M648 79V90" fill="none" stroke="#0f766e" stroke-width="2.4"/>
+<circle cx="648" cy="68" r="9" fill="#0f766e" stroke="#0f766e" stroke-width="2.4"/>
+<text x="670" y="73" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">Free fall</text>
+<path d="M648 112V123" fill="none" stroke="#0f766e" stroke-width="2.4"/>
+<circle cx="648" cy="101" r="9" fill="#0f766e" stroke="#0f766e" stroke-width="2.4"/>
+<text x="670" y="106" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">Friction</text>
+<rect x="639" y="125" width="18" height="18" rx="3" fill="#0f766e" stroke="#0f766e" stroke-width="2.4"/>
+<text x="670" y="139" font-size="16" font-weight="700" fill="#1f2328" text-anchor="start" xml:space="preserve">Attempt 2</text>
+<text x="632" y="208" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">Both are done,</text>
+<text x="632" y="231" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">attempt 2 is open.</text>
+</g>
+</svg>

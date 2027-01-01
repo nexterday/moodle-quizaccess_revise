@@ -6,7 +6,7 @@ Tester: ____ Date: ____ Version: ____ Moodle: ____ Browser: ____
 
 ## Setup
 
-- Moodle 5.0 and 5.3, each on PostgreSQL and MariaDB. PHP 8.2 for 5.0, PHP 8.4 for 5.3.
+- Unit tests: Moodle 5.0, 5.1, 5.2 and 5.3, each on PostgreSQL and MariaDB. Browser tests and the cases below: 5.0 and 5.3. PHP 8.2 for 5.0, PHP 8.4 for 5.3.
 - Developer debugging on, so that notices are seen.
 - The plugin in `mod/quiz/accessrule/revise` (`public/mod/quiz/accessrule/revise` from 5.1).
 
@@ -25,6 +25,23 @@ Tester: ____ Date: ____ Version: ____ Moodle: ____ Browser: ____
 ```bash
 php public/mod/quiz/accessrule/revise/tests/trial/seed.php --password=... --people=30
 ```
+
+## First look
+
+About 15 minutes, with the test data above and two browser windows. When one of these fails, stop and report it.
+
+- [ ] Tomas switches the rule on with "Work first" (TP-01).
+- [ ] "Topics and material" shows six topics and marks "Momentum" as a gap (TP-10).
+- [ ] Material can be added and moved, and is still in that order after a reload (TP-11).
+- [ ] "Try a path" puts friction before free fall (TP-16).
+- [ ] Mara hands in a weak attempt and has no button for a new one (TP-20).
+- [ ] "Done, next topic" at once is refused (TP-22).
+- [ ] After the last topic attempt 2 can be started (TP-26).
+- [ ] With "Whether correct" switched off, a good and a weak attempt give the same topics (TP-28).
+- [ ] Mara opens `topics.php` and `report.php` and is refused both times (TP-18, TP-59).
+- [ ] Tomas sees Mara on "How students get on" and lets her through once (TP-48, TP-54).
+- [ ] The course is backed up and restored, and its material opens in the copy (TP-61).
+- [ ] A phone with 390 pixels shows the quiz page and the path without scrolling sideways.
 
 ## Automatic tests
 
@@ -94,7 +111,7 @@ Without `public/` on Moodle 5.0. A pass ends with `OK` and shows no skipped or r
 - [ ] **TP-35 Fixed for the site.** As administrator, lock "It opens anyway after" at 7 days. Every quiz follows, and the field cannot be changed. Automatic: `site_settings_test`.
 - [ ] **TP-36 The Moodle app.** Start attempt 2 in the app: it shows the same reason with a link. Automatic for the web service: `gate_test`.
 - [ ] **TP-37 Foreign stop.** Change `stop=` in the address to a number of somebody else. The own path appears. Automatic: `student_page_test`.
-- [ ] **TP-38 Film.** A film that starts at 3:25 plays from there, as an uploaded file and on YouTube.
+- [ ] **TP-38 Film.** A film that starts at 3:25 plays from there, as an uploaded MP4 file and on YouTube. A WebM file starts at the beginning, and the time stands beside the topic.
 
 ### Help, messages and the last attempt
 
@@ -122,7 +139,7 @@ Without `public/` on Moodle 5.0. A pass ends with `OK` and shows no skipped or r
 - [ ] **TP-57 The form refuses.** Nobody chosen, a student and a group at once, "this once" for a group or without any attempt, a reason of blanks. Automatic: `report_test`.
 - [ ] **TP-58 Separate groups.** A tutor sees only students of the own groups, in the list, in all counts, in the form and among the exemptions. A tutor in no group sees nobody. Changing `userid` or `delete` in the address leads nowhere. Automatic: `report_test`.
 - [ ] **TP-59 No permission.** A student who opens `report.php` or `exempt.php` is refused, a suspended teacher as well. Automatic: `report_test`.
-- [ ] **TP-60 Names as typed.** A student `<b>Ann</b>`, a topic "Work & power" and a reason "p<0.05 & more" appear exactly so.
+- [ ] **TP-60 Names as typed.** A student `<b>Ann</b>`, a topic "Work & power", a reason "p<0.05 & more", an introduction and a written check with "v<c" appear exactly so, nothing after "<" is lost. Automatic: `settings_test`, `backup_test`, `path.feature`.
 
 ### Copies, backups and personal data
 
@@ -138,6 +155,68 @@ Without `public/` on Moodle 5.0. A pass ends with `OK` and shows no skipped or r
 - [ ] **TP-70 Deletion request.** Delete the teacher: the exemption stays without the name. Delete the student: path and exemption are gone. Automatic: `provider_test`.
 - [ ] **TP-71 Log.** Finish a path, let somebody through, take it back: three entries in the log, none with a reason. Automatic: `event_test`.
 - [ ] **TP-72 Offer of another plugin.** A plugin offers a page of the course and one of another course. Only the first appears as a suggestion. Automatic: `event_test`.
+
+### Found in the last review
+
+- [ ] **TP-74 Braces in a name.** Call a category without material `{{#stops}}{{{topic}}}{{/stops}}` and open "Try a path" with a wrong answer there. The name appears as typed, nothing else. Most important on Moodle 5.0 and 5.1. Automatic: `views_test`.
+- [ ] **TP-75 Address nobody can read.** Give a topic the address `https://example.com:99999/film.mp4`. The path still opens, with the link to the activity and the button to go on. Automatic: `student_page_test`.
+- [ ] **TP-76 Passing grade lowered.** Mara waits with 6.67 of 10 and a passing grade of 8. Lower it to 6: her button is back. Automatic: `gate_test`.
+- [ ] **TP-77 Free while answers are being marked.** Somebody who never waits can start the next attempt at once, also before cron has marked the last one. Automatic: `gate_test`.
+- [ ] **TP-78 Results shown later.** Three rounds, the third with hidden results: no message. Show the results: staff get one. Topics that everybody got do not count as missed again. Automatic: `help_test`.
+- [ ] **TP-79 Topic that left the quiz.** Under "No longer in this quiz", add material and change it. Both forms open with the name of the topic.
+- [ ] **TP-80 Number in the settings.** An editing teacher with separate groups and no group sees no students counted under "Students in the middle of a path". With 300 students and several rounds the number is never above 300. Automatic: `report_test`.
+
+### Large quizzes
+
+- [ ] **TP-73 200 questions in 60 topics.** Open "Topics and material" and the quiz page of "All of physics" (see below). Both open without a noticeable wait, and a path has no more topics than the setting allows. Automatic for the path: `gate_test`.
+
+## Real test
+
+A full lecture hall comes back to the quiz in the same minutes. Use a test site without real people, cron switched on.
+
+| What | Size |
+|:--|:--|
+| Students | 300 in two groups, five rounds of attempts |
+| Quiz "Motion and energy" | 12 questions, six topics |
+| Quiz "All of physics" | 200 questions, 60 topics |
+| Staff | Tomas (editing teacher), Ines (tutor of Group B, separate groups) |
+
+1. Fill the site, then hand in attempts. `--revise=70` lets 70 of 100 students finish their path before, `--stay` leaves the last round without a path, so that the visits below have to make them.
+
+   ```bash
+   cd public/mod/quiz/accessrule/revise/tests/trial
+   php seed.php --password=... --people=300 --large
+   php attempts.php --right=40 --revise=70
+   php attempts.php --right=55 --stay
+   ```
+
+2. Let everybody visit the quiz, each in two windows at the same time.
+
+   ```bash
+   php visit.php --password=... --together=12
+   php visit.php --password=... --together=12 --quiz="All of physics" --people=100
+   ```
+
+3. Run cron. No task fails.
+4. As Tomas, page through "How students get on". As Ines, compare: only students of Group B, in the list and in all counts.
+5. Open every page of the plugin with developer debugging. No notice, and the number of queries does not grow with the number of students.
+6. Back up the course with users on the command line, restore it, and count topics, material, paths and stops in both.
+
+Passed when no request fails, nobody has two paths for one attempt or a topic twice, and half of the visits with the rule take at most a quarter longer than without it.
+
+### Figures
+
+Version 1.0.0, 1 January 2027, Moodle 5.3, PHP 8.4, PostgreSQL, everything on one laptop with other work running, 12 visits at the same time. Times are for one request.
+
+| Visit | Requests | Failed | Half within | 95 of 100 within |
+|:--|--:|--:|--:|--:|
+| Quiz page, first time, two windows | 600 | 0 | 323 ms | 729 ms |
+| Quiz page again | 300 | 0 | 289 ms | 582 ms |
+| Page with the topics | 300 | 0 | 276 ms | 505 ms |
+| Large quiz, first time, 100 students | 200 | 0 | 354 ms | 743 ms |
+| Large quiz, page with the topics | 100 | 0 | 221 ms | 388 ms |
+
+239 students got a path for the last attempt, none of them two. The 610 waiting tasks after it ran without a failure. In an earlier round with 150 students, half of the quiz pages took up to 398 ms with the rule and 363 ms without it. Pages for staff needed between 40 and 59 queries with 300 students.
 
 ## Tracing a fault
 

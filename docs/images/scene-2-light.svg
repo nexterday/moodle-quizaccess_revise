@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 264" role="img" aria-labelledby="t">
+<title id="t">Three steps. The quiz does not show results yet, neither for Mara nor for Jon. Both get the same list with energy and inertia, whatever they answered. The page says that the topics do not depend on the answers.</title>
+<g font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace">
+<rect x="2" y="16" width="284" height="242" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<rect x="16" y="4" width="222" height="24" fill="#ffffff"/>
+<text x="24" y="22" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start" xml:space="preserve">1 Results are hidden</text>
+<text x="20" y="84" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">Mara</text>
+<text x="102" y="84" font-size="16" font-weight="400" fill="#59636e" text-anchor="start" xml:space="preserve">? of 12</text>
+<text x="20" y="126" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">Jon</text>
+<text x="102" y="126" font-size="16" font-weight="400" fill="#59636e" text-anchor="start" xml:space="preserve">? of 12</text>
+<text x="20" y="208" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">The review options show</text>
+<text x="20" y="231" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">nothing yet.</text>
+<path d="M303 147l-12-9v18z" fill="#59636e"/>
+<rect x="308" y="16" width="284" height="242" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<rect x="322" y="4" width="201" height="24" fill="#ffffff"/>
+<text x="330" y="22" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start" xml:space="preserve">2 One list for all</text>
+<text x="332" y="66" font-size="15" font-weight="400" fill="#59636e" text-anchor="start" xml:space="preserve">Mara</text>
+<path d="M342 103V113" fill="none" stroke="#8c959f" stroke-width="2.4" stroke-dasharray="3 4"/>
+<circle cx="342" cy="92" r="9" fill="none" stroke="#0f766e" stroke-width="2.4"/>
+<circle cx="342" cy="92" r="3.5" fill="#0f766e"/>
+<text x="364" y="97" font-size="16" font-weight="700" fill="#1f2328" text-anchor="start" xml:space="preserve">Energy</text>
+<path d="M342 135V145" fill="none" stroke="#8c959f" stroke-width="2.4" stroke-dasharray="3 4"/>
+<circle cx="342" cy="124" r="9" fill="none" stroke="#8c959f" stroke-width="2.4"/>
+<text x="364" y="129" font-size="16" font-weight="400" fill="#59636e" text-anchor="start" xml:space="preserve">Inertia</text>
+<rect x="333" y="147" width="18" height="18" rx="3" fill="none" stroke="#8c959f" stroke-width="2.4"/>
+<text x="364" y="161" font-size="16" font-weight="400" fill="#59636e" text-anchor="start" xml:space="preserve"></text>
+<text x="460" y="66" font-size="15" font-weight="400" fill="#59636e" text-anchor="start" xml:space="preserve">Jon</text>
+<path d="M470 103V113" fill="none" stroke="#8c959f" stroke-width="2.4" stroke-dasharray="3 4"/>
+<circle cx="470" cy="92" r="9" fill="none" stroke="#0f766e" stroke-width="2.4"/>
+<circle cx="470" cy="92" r="3.5" fill="#0f766e"/>
+<text x="492" y="97" font-size="16" font-weight="700" fill="#1f2328" text-anchor="start" xml:space="preserve">Energy</text>
+<path d="M470 135V145" fill="none" stroke="#8c959f" stroke-width="2.4" stroke-dasharray="3 4"/>
+<circle cx="470" cy="124" r="9" fill="none" stroke="#8c959f" stroke-width="2.4"/>
+<text x="492" y="129" font-size="16" font-weight="400" fill="#59636e" text-anchor="start" xml:space="preserve">Inertia</text>
+<rect x="461" y="147" width="18" height="18" rx="3" fill="none" stroke="#8c959f" stroke-width="2.4"/>
+<text x="492" y="161" font-size="16" font-weight="400" fill="#59636e" text-anchor="start" xml:space="preserve"></text>
+<text x="326" y="208" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">Both get the same topics,</text>
+<text x="326" y="231" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">whatever they answered.</text>
+<path d="M609 147l-12-9v18z" fill="#59636e"/>
+<rect x="614" y="16" width="284" height="242" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<rect x="628" y="4" width="212" height="24" fill="#ffffff"/>
+<text x="636" y="22" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start" xml:space="preserve">3 It is said openly</text>
+<text x="632" y="78" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">&quot;These topics do not</text>
+<text x="632" y="105" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve"> depend on your</text>
+<text x="632" y="132" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve"> answers, everybody</text>
+<text x="632" y="159" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve"> gets them.&quot;</text>
+<text x="632" y="208" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">The list gives</text>
+<text x="632" y="231" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">no result away.</text>
+</g>
+</svg>

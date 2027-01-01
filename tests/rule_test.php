@@ -115,6 +115,21 @@ final class rule_test extends revise_testcase {
         $this->assertTrue(access::can_manage(\context_module::instance($this->quiz->cmid)));
     }
 
+    public function test_quiz_page_decides_once(): void {
+        global $DB;
+        $this->add_question($this->motion);
+        $this->add_material($this->motion, $this->add_page('Sled on ice'));
+        $this->switch_on();
+        $attempt = $this->attempt([1 => 'True']);
+        $this->setUser($this->mara);
+        $manager = \mod_quiz\quiz_settings::create($this->quiz->id, $this->mara->id)->get_access_manager(time());
+        $manager->prevent_new_attempt(1, $attempt);
+        $before = $DB->perf_get_reads();
+        $manager->describe_rules();
+        // The last attempt and whether another one is open, and nothing else.
+        $this->assertLessThan(6, $DB->perf_get_reads() - $before);
+    }
+
     public function test_deleted_with_the_quiz(): void {
         global $DB;
         $this->save(['revise_enabled' => 1]);

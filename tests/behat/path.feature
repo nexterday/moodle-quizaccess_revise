@@ -79,10 +79,10 @@ Feature: Look at missed topics again before the next attempt
     And I should see "Write a whole sentence"
     And the field "In one sentence: what did you have wrong?" matches value "No"
     # The words stay when the page is left without sending them.
-    And I set the field "In one sentence: what did you have wrong?" to "I thought it needs a push."
+    And I set the field "In one sentence: what did you have wrong?" to "I thought v<c & p<0.05 need a push."
     And I follow "Back to the quiz"
     And I follow "Go to the topics"
-    And the field "In one sentence: what did you have wrong?" matches value "I thought it needs a push."
+    And the field "In one sentence: what did you have wrong?" matches value "I thought v<c & p<0.05 need a push."
     And I press "Done, next topic"
     And I should see "How much for twice as far?"
     And I set the field "Twice" to "1"
@@ -93,6 +93,26 @@ Feature: Look at missed topics again before the next attempt
     And I should see "All done."
     And I follow "Attempt 2"
     And "Re-attempt quiz" "button" should exist
+
+  Scenario: Gentle
+    Given the following "quizaccess_revise > rules" exist:
+      | quiz              | preset |
+      | Motion and energy | gentle |
+    And the following "quizaccess_revise > materials" exist:
+      | quiz              | topic  | activity | minutes |
+      | Motion and energy | Motion | page1    | 1       |
+    And user "mara" has attempted "Motion and energy" with responses:
+      | slot | response |
+      | 1    | False    |
+      | 2    | True     |
+    When I am on the "Motion and energy" "quiz activity" page logged in as mara
+    Then I should see "After your last attempt there is one topic to look at again."
+    And "Re-attempt quiz" "button" should exist
+    And I follow "Go to the topics"
+    And I should see "You can start attempt 2 at any time."
+    And I am on the "Motion and energy" "quiz activity" page
+    And I press "Re-attempt quiz"
+    And I should see "A sled on ice keeps its speed."
 
   Scenario: Nobody else gets in
     Given the following "quizaccess_revise > rules" exist:
@@ -164,9 +184,9 @@ Feature: Look at missed topics again before the next attempt
     And I should see "Attempt 2 waits for the topics." in the "Mara" "list_item"
     And the page should meet accessibility standards
     And I click on "Let through" "link" in the "Mara" "list_item"
-    And I set the field "Reason" to "Was ill & has a note"
+    And I set the field "Reason" to "Was ill & p<0.05"
     And I press "Save changes"
-    And I should see "Was ill & has a note"
+    And I should see "Was ill & p<0.05"
     And I should see "Attempt 2 is open." in the "Mara" "list_item"
     And I am on the "Motion and energy" "quiz activity" page logged in as mara
     And I should see "Re-attempt quiz"

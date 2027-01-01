@@ -38,7 +38,8 @@ $page = student_page::open($cm);
 
 if (optional_param('done', 0, PARAM_BOOL)) {
     require_sesskey();
-    $answer = optional_param('answer', '', PARAM_TEXT);
+    // Kept as typed and escaped when shown: cleaning as text would cut "p<0.05" after the first letter.
+    $answer = optional_param('answer', '', PARAM_RAW_TRIMMED);
     $stop = $page->current($stopid);
     // Another stop than the one that was sent means that the path has changed meanwhile. Then the page just shows it.
     $missing = $stop && $stop->id === $stopid ? $page->finish($stop, $answer) : null;

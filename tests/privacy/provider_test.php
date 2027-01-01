@@ -25,6 +25,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use quizaccess_revise\local\exemption;
 use quizaccess_revise\local\exemptions;
 use quizaccess_revise\local\paths;
+use quizaccess_revise\local\settings;
 use quizaccess_revise\tests\revise_testcase;
 
 /**
@@ -118,7 +119,14 @@ final class provider_test extends revise_testcase {
 
     public function test_export_keeps_hidden_results(): void {
         global $DB;
+        $this->attempt([1 => 'True']);
         $DB->set_field('quizaccess_revise_stop', 'better', 1);
+        $this->assertArrayHasKey('right_in_next_attempt', $this->export($this->mara)->paths[0]['topics'][0]);
+        // A share of a topic is worked out from marks, so it needs the right to know them.
+        $this->switch_on(settings::WORKFIRST, ['threshold' => settings::FROM_TOPIC]);
+        $this->set_review(['reviewmarks' => 0]);
+        $this->assertArrayNotHasKey('right_in_next_attempt', $this->export($this->mara)->paths[0]['topics'][0]);
+        $this->switch_on();
         $this->assertArrayHasKey('right_in_next_attempt', $this->export($this->mara)->paths[0]['topics'][0]);
         $this->set_review(['reviewcorrectness' => 0, 'reviewmarks' => 0]);
         $this->assertArrayNotHasKey('right_in_next_attempt', $this->export($this->mara)->paths[0]['topics'][0]);

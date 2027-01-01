@@ -211,6 +211,21 @@ final class report_test extends revise_testcase {
         $this->assertCount(1, $data['people']);
     }
 
+    public function test_settings_count_only_people_one_may_see(): void {
+        global $DB;
+        $this->switch_on();
+        $this->round([1 => 'False', 2 => 'True']);
+        $this->round([1 => 'False', 2 => 'True']);
+        // Two rounds, and the older path was never finished: still one student.
+        $this->assertSame(1, paths::count_open($this->cm()));
+        $this->getDataGenerator()->create_group(['courseid' => $this->course->id]);
+        $DB->set_field('course_modules', 'groupmode', SEPARATEGROUPS, ['id' => $this->quiz->cmid]);
+        rebuild_course_cache($this->course->id, true);
+        $tutor = $this->getDataGenerator()->create_and_enrol($this->course, 'teacher');
+        $this->setUser($tutor);
+        $this->assertSame(0, paths::count_open($this->cm()));
+    }
+
     public function test_suspended_people_are_left_out(): void {
         global $DB;
         $this->switch_on();

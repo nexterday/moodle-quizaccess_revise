@@ -155,11 +155,11 @@ final class backup_test extends revise_testcase {
         $path = $this->decide()->path;
         $stop = array_values($path->stops)[0];
         paths::opened($stop, 1000);
-        paths::done($stop, 'I forgot the normal force.', 2000);
+        paths::done($stop, 'I forgot that v<c & p<0.05.', 2000);
         $DB->set_field('quizaccess_revise_stop', 'better', 1, ['id' => $stop->id]);
         $this->setUser($this->teacher);
         $exemptions = new exemptions((int) $this->quiz->id, (int) $this->course->id);
-        $exemptions->add(new exemption(0, (int) $this->mara->id, 0, exemption::ONCE, (int) $attempt->id, 0, 'Was ill'));
+        $exemptions->add(new exemption(0, (int) $this->mara->id, 0, exemption::ONCE, (int) $attempt->id, 0, 'Was ill, p<0.05'));
         $this->setAdminUser();
 
         $new = $this->restore(0, null, true);
@@ -181,11 +181,12 @@ final class backup_test extends revise_testcase {
         $newpath = paths::find((int) $newattempt->id);
         $this->assertSame(['Motion', 'Energy'], $this->topics_of($newpath));
         $first = array_values($newpath->stops)[0];
-        $this->assertSame([1000, 2000, 'I forgot the normal force.'], [$first->timeopened, $first->timedone, $first->answer]);
+        $this->assertSame([1000, 2000, 'I forgot that v<c & p<0.05.'], [$first->timeopened, $first->timedone, $first->answer]);
         $this->assertSame($motion->id, $first->material->id);
         $this->assertEquals(1, $DB->get_field('quizaccess_revise_stop', 'better', ['id' => $first->id]));
         $row = $DB->get_record('quizaccess_revise_exempt', ['quizid' => $new->id], '*', MUST_EXIST);
-        $this->assertEquals([$newattempt->id, $this->teacher->id, 'Was ill'], [$row->attemptid, $row->usermodified, $row->reason]);
+        $expected = [$newattempt->id, $this->teacher->id, 'Was ill, p<0.05'];
+        $this->assertEquals($expected, [$row->attemptid, $row->usermodified, $row->reason]);
     }
 
     public function test_without_students(): void {

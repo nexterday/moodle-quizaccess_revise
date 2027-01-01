@@ -70,14 +70,15 @@ final class quiz_fields {
             $field = 'revise_' . $name;
             $attributes = ['rows' => 2, 'cols' => 60, 'maxlength' => settings::MAX_TEXT];
             $mform->addElement('textarea', $field, get_string($name, 'quizaccess_revise'), $attributes);
-            $mform->setType($field, PARAM_TEXT);
+            $mform->setType($field, PARAM_RAW_TRIMMED);
             $mform->addHelpButton($field, $name, 'quizaccess_revise');
             $mform->setDefault($field, $settings->$name);
             self::hide($mform, $field);
         }
         $mform->hideIf('revise_preset', 'revise_enabled', 'notchecked');
 
-        $busy = $enabled ? paths::count_open($quizid) : 0;
+        $cm = $enabled && $allowed ? get_coursemodule_from_instance('quiz', $quizid) : null;
+        $busy = $cm ? paths::count_open(\cm_info::create($cm)) : 0;
         if ($busy) {
             $text = get_string('busy', 'quizaccess_revise', $busy);
             $mform->addElement('static', 'revise_busy', '', $text);

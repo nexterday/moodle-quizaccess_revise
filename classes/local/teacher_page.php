@@ -39,8 +39,8 @@ final class teacher_page {
     /** @var catalogue activities as the signed-in person sees them */
     public readonly catalogue $catalogue;
 
-    /** @var place[] all places of the quiz */
-    public readonly array $places;
+    /** @var place[]|null all places of the quiz, once a page has asked for them */
+    private ?array $places = null;
 
     /**
      * Reads what all pages need.
@@ -54,7 +54,15 @@ final class teacher_page {
         [$this->enabled, $this->settings] = store::load((int) $cm->instance);
         $this->map = new topic_map((int) $cm->instance, $this->settings->topicsource);
         $this->catalogue = new catalogue($cm->get_modinfo(), (int) $cm->id);
-        $this->places = places::of_quiz((int) $cm->instance, $cm->context);
+    }
+
+    /**
+     * All places of the quiz. Not every page needs them, and a quiz can have hundreds.
+     *
+     * @return place[]
+     */
+    public function places(): array {
+        return $this->places ??= places::of_quiz((int) $this->cm->instance, $this->cm->context);
     }
 
     /**

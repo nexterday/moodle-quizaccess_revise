@@ -180,12 +180,19 @@ final class topic_map {
             throw new \moodle_exception('error_notopic', 'quizaccess_revise');
         }
         $key = ['quizid' => $this->quizid, 'source' => $this->source, 'sourceid' => $sourceid];
-        $id = $DB->get_field('quizaccess_revise_topic', 'id', $key, IGNORE_MULTIPLE);
-        if (!$id) {
-            $name = \core_text::substr($found->name, 0, 255);
-            $id = $DB->insert_record('quizaccess_revise_topic', $key + ['name' => $name, 'timemodified' => time()]);
-            $this->stored = null;
+        // Two teachers who add the first material at the same moment must not make the topic twice.
+        $factory = \core\lock\lock_config::get_lock_factory('quizaccess_revise');
+        $lock = $factory->get_lock('topic' . implode('-', $key), 5) ?: throw new \moodle_exception('locktimeout');
+        try {
+            $id = $DB->get_field('quizaccess_revise_topic', 'id', $key, IGNORE_MULTIPLE);
+            if (!$id) {
+                $name = \core_text::substr($found->name, 0, 255);
+                $id = $DB->insert_record('quizaccess_revise_topic', $key + ['name' => $name, 'timemodified' => time()]);
+            }
+        } finally {
+            $lock->release();
         }
+        $this->stored = null;
         return (int) $id;
     }
 
