@@ -28,6 +28,14 @@ defined('MOODLE_INTERNAL') || die();
 
 $observers = [
     [
+        'eventname' => \mod_quiz\event\attempt_regraded::class,
+        'callback' => \quizaccess_revise\observers::class . '::attempt_regraded',
+    ],
+    [
+        'eventname' => \core\event\group_deleted::class,
+        'callback' => \quizaccess_revise\observers::class . '::group_deleted',
+    ],
+    [
         'eventname' => \mod_quiz\event\question_manually_graded::class,
         'callback' => \quizaccess_revise\observers::class . '::question_manually_graded',
     ],

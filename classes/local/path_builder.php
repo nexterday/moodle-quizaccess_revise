@@ -85,9 +85,8 @@ final class path_builder {
         }
         $ranked = [];
         foreach ($topics as $topic) {
-            $all = array_filter($questions, fn($question) => $topic->covers($question, $this->settings->topicsource));
-            $missed = array_filter($all, fn($question) => $question->was_missed());
-            if ($missed && $this->counts($all, $level)) {
+            $missed = self::missed($topic, $questions, $this->settings, $level);
+            if ($missed) {
                 $lost = $level === verdict::MARKS ? round(array_sum(array_column($missed, 'lost')), 5) : 0;
                 // With the same result, the topic that came up first in the quiz comes first.
                 $ranked[] = [[-$lost, -count($missed), min(array_column($missed, 'slot')), $topic->id], $topic];
@@ -98,14 +97,30 @@ final class path_builder {
     }
 
     /**
+     * The wrong answers of a topic, if it went badly enough to be looked at again.
+     *
+     * @param topic $topic the topic
+     * @param answered_question[] $questions what became of the questions
+     * @param settings $settings settings of the quiz
+     * @param int $level what may be used, one of the constants of verdict
+     * @return answered_question[] empty when the topic went well
+     */
+    public static function missed(topic $topic, array $questions, settings $settings, int $level): array {
+        $all = array_filter($questions, fn($question) => $topic->covers($question, $settings->topicsource));
+        $missed = array_filter($all, fn($question) => $question->was_missed());
+        return $missed && self::counts($all, $settings, $level) ? $missed : [];
+    }
+
+    /**
      * Whether a topic went badly enough. Only the setting "per topic" makes a difference here.
      *
      * @param answered_question[] $questions all questions of the topic
-     * @param int $level what the student may know
+     * @param settings $settings settings of the quiz
+     * @param int $level what may be used
      * @return bool
      */
-    private function counts(array $questions, int $level): bool {
-        if ($this->settings->threshold !== settings::FROM_TOPIC) {
+    private static function counts(array $questions, settings $settings, int $level): bool {
+        if ($settings->threshold !== settings::FROM_TOPIC) {
             return true;
         }
         $marked = array_filter($questions, fn($question) => $question->outcome !== answered_question::NOTHING);
@@ -117,6 +132,6 @@ final class path_builder {
             $worth = count($marked);
             $reached = count(array_filter($marked, fn($question) => !$question->was_missed()));
         }
-        return $worth <= 0 || $reached / $worth * 100 < $this->settings->topicshare - 0.00001;
+        return $worth <= 0 || $reached / $worth * 100 < $settings->topicshare - 0.00001;
     }
 }

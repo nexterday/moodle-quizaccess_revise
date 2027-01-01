@@ -17,6 +17,8 @@
 namespace quizaccess_revise;
 
 use mod_quiz\hook\attempt_state_changed;
+use mod_quiz\quiz_attempt;
+use quizaccess_revise\local\effect;
 use quizaccess_revise\local\paths;
 
 /**
@@ -29,17 +31,23 @@ use quizaccess_revise\local\paths;
  */
 final class hook_callbacks {
     /**
-     * A deleted attempt takes its path along.
+     * A deleted attempt takes its path along, and a finished one shows later what the path before it did.
      *
-     * The hook runs inside of the start and the end of every attempt, so nothing else is done here. A path is made when
+     * The hook runs inside of the start and the end of every attempt, so nothing heavy is done here. A path is made when
      * the student comes back to the quiz.
      *
      * @param attempt_state_changed $hook the change
      */
     public static function attempt_state_changed(attempt_state_changed $hook): void {
+        global $DB;
         $attempt = $hook->get_original_attempt();
-        if ($attempt && !$hook->get_updated_attempt() && empty($attempt->preview)) {
+        $new = $hook->get_updated_attempt();
+        if ($attempt && !$new && empty($attempt->preview)) {
+            effect::forget($attempt);
             paths::delete('attemptid = ?', [$attempt->id]);
+            $DB->delete_records('quizaccess_revise_exempt', ['quizid' => $attempt->quiz, 'attemptid' => $attempt->id]);
+        } else if ($new && empty($new->preview) && $new->state === quiz_attempt::FINISHED) {
+            effect::measure_later((int) $new->quiz, (int) $new->userid, (int) $new->id);
         }
     }
 }

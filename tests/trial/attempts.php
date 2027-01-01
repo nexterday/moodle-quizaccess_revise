@@ -17,7 +17,7 @@
 /**
  * Lets every student of the trial course hand in one more attempt, with answers that are right by chance.
  *
- * Usage, from the root of Moodle: php mod/quiz/accessrule/revise/tests/trial/attempts.php [--right=50] [--only=mara]
+ * Usage, from the root of Moodle: php mod/quiz/accessrule/revise/tests/trial/attempts.php [--right=50] [--only=mara] [--revise=70]
  * The rule of this plugin is not asked, so a whole class can be prepared in one go.
  *
  * @package    quizaccess_revise
@@ -27,17 +27,23 @@
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+use quizaccess_revise\local\gate;
+use quizaccess_revise\local\path;
+use quizaccess_revise\local\paths;
+use quizaccess_revise\local\store;
+
 define('CLI_SCRIPT', true);
 require(__DIR__ . '/../../../../../../config.php');
 require_once($CFG->libdir . '/clilib.php');
 require_once($CFG->dirroot . '/mod/quiz/locallib.php');
 
-[$options] = cli_get_params(['right' => 50, 'only' => '']);
+[$options] = cli_get_params(['right' => 50, 'only' => '', 'revise' => 0]);
 $courseid = $DB->get_field('course', 'id', ['shortname' => 'PH1'], MUST_EXIST);
 $quiz = $DB->get_record('quiz', ['course' => $courseid, 'name' => 'Motion and energy'], '*', MUST_EXIST);
 $students = get_enrolled_users(context_course::instance($courseid), 'mod/quiz:attempt');
 // The same answers on every site, so that two runs can be compared.
-mt_srand(2027);
+$round = $DB->count_records('quiz_attempts', ['quiz' => $quiz->id, 'preview' => 0]);
+mt_srand(2027 + $round);
 $count = 0;
 foreach ($students as $student) {
     if ($options['only'] !== '' && $student->username !== $options['only']) {
@@ -58,6 +64,19 @@ foreach ($students as $student) {
     $attemptobj->process_submitted_actions(time(), false, $answers);
     $attemptobj->process_submit(time(), false);
     $attemptobj->process_grade_submission(time());
+    // Everybody comes back to the quiz page, which makes the path. Some of them go on to the material.
+    $decision = (new gate($quizobj, store::of_quiz($quizobj->get_quiz()), (int) $student->id))
+        ->decide($DB->get_record('quiz_attempts', ['id' => $attempt->id]), time());
+    foreach ($decision->path->stops ?? [] as $stop) {
+        if (mt_rand(1, 100) > (int) $options['revise']) {
+            break;
+        }
+        paths::opened($stop, time());
+        paths::done($stop, '', time());
+    }
+    if ($decision->path && !(paths::find((int) $attempt->id))->left(fn() => true)) {
+        paths::close($decision->path, path::DONE, time());
+    }
     $count++;
 }
 cli_writeln("Attempts handed in: $count");
