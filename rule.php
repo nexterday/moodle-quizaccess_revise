@@ -27,6 +27,8 @@ use mod_quiz\local\access_rule_base;
 use mod_quiz\quiz_settings;
 use quizaccess_revise\local\access;
 use quizaccess_revise\local\settings;
+use quizaccess_revise\local\store;
+use quizaccess_revise\local\topic_map;
 
 /**
  * Connects the plugin with the quiz. Everything it decides is worked out in classes/local.
@@ -43,8 +45,22 @@ class quizaccess_revise extends access_rule_base {
     }
 
     #[\Override]
+    public function description() {
+        $context = $this->quizobj->get_context();
+        if (!access::can_manage($context)) {
+            return '';
+        }
+        // Only for staff: the way to the topics, and whether there is anything for students yet.
+        $settings = settings::from_json($this->quiz->revise_settings);
+        $stored = (new topic_map((int) $this->quiz->id, $settings->topicsource))->stored();
+        $ready = count(array_filter($stored, fn($topic) => (bool) $topic->materials));
+        $url = new moodle_url('/mod/quiz/accessrule/revise/topics.php', ['cmid' => $context->instanceid]);
+        return get_string($ready ? 'staff_ready' : 'staff_nothing', 'quizaccess_revise', $ready) . ' '
+            . html_writer::link($url, get_string('topics', 'quizaccess_revise'));
+    }
+
+    #[\Override]
     public static function add_settings_form_fields(mod_quiz_mod_form $quizform, MoodleQuickForm $mform) {
-        global $DB;
         // The fields stay visible for everybody who edits the quiz, but locked without the right to change them.
         $locked = !access::can_manage($quizform->get_context());
 
@@ -58,9 +74,7 @@ class quizaccess_revise extends access_rule_base {
         $mform->addElement('select', 'revise_preset', get_string('preset', 'quizaccess_revise'), $options);
         $mform->addHelpButton('revise_preset', 'preset', 'quizaccess_revise');
         // Read here and not with the settings of every quiz page, because only this form needs it.
-        $stored = $DB->get_field('quizaccess_revise', 'settings', ['quizid' => (int) $quizform->get_instance()]);
-        $preset = $stored === false ? settings::WORKFIRST : settings::from_json($stored)->preset;
-        $mform->setDefault('revise_preset', $preset);
+        $mform->setDefault('revise_preset', store::load((int) $quizform->get_instance())[1]->preset);
 
         if ($locked) {
             $mform->hardFreeze(['revise_enabled', 'revise_preset']);
@@ -71,34 +85,23 @@ class quizaccess_revise extends access_rule_base {
 
     #[\Override]
     public static function save_settings($quiz) {
-        global $DB;
         // Web services and other plugins save quizzes without these fields. Missing never means "switch off".
         if (!isset($quiz->revise_enabled) || !access::can_manage(context_module::instance($quiz->coursemodule))) {
             return;
         }
-        $old = $DB->get_record('quizaccess_revise', ['quizid' => $quiz->id]);
-        if (!$old && empty($quiz->revise_enabled)) {
+        [$wason, $old] = store::load((int) $quiz->id);
+        if (!$wason && empty($quiz->revise_enabled)) {
             return;
         }
-        $preset = $quiz->revise_preset ?? ($old ? settings::from_json($old->settings)->preset : settings::WORKFIRST);
-        $record = (object) [
-            'quizid' => $quiz->id,
-            'enabled' => empty($quiz->revise_enabled) ? 0 : 1,
-            'settings' => settings::from_array(['preset' => $preset])->to_json(),
-            'timemodified' => time(),
-        ];
-        if ($old) {
-            $record->id = $old->id;
-            $DB->update_record('quizaccess_revise', $record);
-        } else {
-            $DB->insert_record('quizaccess_revise', $record);
-        }
+        // A new preset brings its own values. Where the topics come from belongs to the questions and stays.
+        $preset = $quiz->revise_preset ?? $old->preset;
+        $settings = $preset === $old->preset ? $old : settings::from_preset($preset)->with(['topicsource' => $old->topicsource]);
+        store::save((int) $quiz->id, !empty($quiz->revise_enabled), $settings);
     }
 
     #[\Override]
     public static function delete_settings($quiz) {
-        global $DB;
-        $DB->delete_records('quizaccess_revise', ['quizid' => $quiz->id]);
+        store::delete((int) $quiz->id);
     }
 
     #[\Override]

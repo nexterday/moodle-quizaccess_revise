@@ -1,0 +1,77 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template quizaccess_revise/copy
+
+    Choose a quiz to take topics from, and what came along.
+
+    Example context (json):
+    {
+        "cmid": 12,
+        "sesskey": "abc",
+        "action": "#",
+        "back": "#",
+        "report": {
+            "done": "3 topics and 4 pieces of material were taken over.",
+            "skipped": [
+                "Optics"
+            ],
+            "hasskipped": true,
+            "missing": [],
+            "hasmissing": false
+        },
+        "quizzes": [
+            {
+                "id": 9,
+                "name": "Motion",
+                "course": "Physics 2"
+            }
+        ],
+        "hasquizzes": true
+    }
+}}
+{{#report}}
+    <div class="alert alert-success" role="status">{{done}}</div>
+    {{#hasskipped}}
+        <p>{{#str}}copy_skipped, quizaccess_revise{{/str}}</p>
+        <ul>{{#skipped}}<li>{{.}}</li>{{/skipped}}</ul>
+    {{/hasskipped}}
+    {{#hasmissing}}
+        <p>{{#str}}copy_missing, quizaccess_revise{{/str}}</p>
+        <ul>{{#missing}}<li>{{.}}</li>{{/missing}}</ul>
+    {{/hasmissing}}
+    <a class="btn btn-primary" href="{{back}}">{{#str}}topics, quizaccess_revise{{/str}}</a>
+{{/report}}
+{{^report}}
+    <p>{{#str}}copy_info, quizaccess_revise{{/str}}</p>
+    {{#hasquizzes}}
+        <form method="post" action="{{action}}">
+            <input type="hidden" name="cmid" value="{{cmid}}">
+            <input type="hidden" name="sesskey" value="{{sesskey}}">
+            <label for="revise-from">{{#str}}copy_from, quizaccess_revise{{/str}}</label>
+            <select class="form-select w-auto mw-100 mb-3" id="revise-from" name="from">
+                {{#quizzes}}<option value="{{id}}">{{course}}: {{name}}</option>{{/quizzes}}
+            </select>
+            <button class="btn btn-primary" type="submit">{{#str}}copy_do, quizaccess_revise{{/str}}</button>
+            <a class="btn btn-secondary" href="{{back}}">{{#str}}cancel{{/str}}</a>
+        </form>
+    {{/hasquizzes}}
+    {{^hasquizzes}}
+        <p>{{#str}}copy_nothing, quizaccess_revise{{/str}}</p>
+        <a class="btn btn-secondary" href="{{back}}">{{#str}}back{{/str}}</a>
+    {{/hasquizzes}}
+{{/report}}

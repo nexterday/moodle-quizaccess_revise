@@ -1,0 +1,108 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template quizaccess_revise/topics
+
+    All topics of a quiz with their material.
+
+    Example context (json):
+    {
+        "cmid": 12,
+        "sesskey": "abc",
+        "action": "#",
+        "switchedoff": false,
+        "sources": [
+            {
+                "value": "tag",
+                "label": "Tags (4)",
+                "chosen": true
+            }
+        ],
+        "byhand": false,
+        "summary": "1 of 2 topics has material.",
+        "topics": [
+            {
+                "topicid": 1,
+                "sourceid": 7,
+                "name": "Friction",
+                "places": "Questions 1, 4",
+                "materials": [
+                    {
+                        "id": 4,
+                        "title": "Forces > Friction",
+                        "kind": "Book",
+                        "url": "https://example.com/book",
+                        "minutes": "5 min",
+                        "start": "",
+                        "check": "",
+                        "warning": "",
+                        "first": true,
+                        "edit": "#",
+                        "delete": "#"
+                    }
+                ],
+                "hasmaterials": true,
+                "suggestions": [],
+                "full": false,
+                "add": "#",
+                "edit": "",
+                "delete": "#"
+            }
+        ],
+        "hastopics": true,
+        "nothing": "",
+        "unused": [],
+        "hasunused": false,
+        "addtopic": "",
+        "tryout": "#",
+        "copy": "#"
+    }
+}}
+{{#switchedoff}}
+    <div class="alert alert-info">{{#str}}switchedoff, quizaccess_revise{{/str}}</div>
+{{/switchedoff}}
+<form class="d-flex flex-wrap align-items-center gap-2 mb-3" method="post" action="{{action}}">
+    <input type="hidden" name="cmid" value="{{cmid}}">
+    <input type="hidden" name="sesskey" value="{{sesskey}}">
+    <input type="hidden" name="action" value="source">
+    <label for="revise-source">{{#str}}source, quizaccess_revise{{/str}}</label>
+    <select class="form-select w-auto" id="revise-source" name="source">
+        {{#sources}}<option value="{{value}}"{{#chosen}} selected{{/chosen}}>{{label}}</option>{{/sources}}
+    </select>
+    <button class="btn btn-secondary" type="submit">{{#str}}switch, quizaccess_revise{{/str}}</button>
+</form>
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+    {{#hastopics}}<p class="mb-0 me-auto">{{summary}}</p>{{/hastopics}}
+    {{#addtopic}}<a class="btn btn-primary" href="{{addtopic}}">{{#str}}topic_add, quizaccess_revise{{/str}}</a>{{/addtopic}}
+    {{#tryout}}<a class="btn btn-secondary" href="{{tryout}}">{{#str}}tryout, quizaccess_revise{{/str}}</a>{{/tryout}}
+    <a class="btn btn-secondary" href="{{copy}}">{{#str}}copy, quizaccess_revise{{/str}}</a>
+</div>
+{{^hastopics}}
+    <p>{{nothing}}</p>
+{{/hastopics}}
+{{#hastopics}}
+    <ul class="revise-map list-unstyled">
+        {{#topics}}<li>{{> quizaccess_revise/topic}}</li>{{/topics}}
+    </ul>
+{{/hastopics}}
+{{#hasunused}}
+    <h3>{{#str}}unused, quizaccess_revise{{/str}}</h3>
+    <p>{{#str}}unused_info, quizaccess_revise{{/str}}</p>
+    <ul class="revise-map list-unstyled">
+        {{#unused}}<li>{{> quizaccess_revise/topic}}</li>{{/unused}}
+    </ul>
+{{/hasunused}}

@@ -56,7 +56,7 @@ final class attempt_reader {
             }
         }
         ksort($steps);
-        $bank = self::bank_data(array_map(fn($step) => (int) $step->questionid, $steps));
+        $bank = question_data::of(array_map(fn($step) => (int) $step->questionid, $steps));
         $questions = [];
         foreach ($steps as $slot => $step) {
             $entry = $bank[(int) $step->questionid] ?? null;
@@ -72,51 +72,6 @@ final class attempt_reader {
             );
         }
         return $questions;
-    }
-
-    /**
-     * Category and tags for questions.
-     *
-     * Tags hang on one version of a question. A tag added after the attempt is on a newer version than the one that was
-     * answered, and it is the one the teacher sees in the question bank, so the newest version decides.
-     *
-     * @param int[] $questionids the questions that came
-     * @return \stdClass[] question id => object with entryid, categoryid and tags
-     */
-    private static function bank_data(array $questionids): array {
-        global $DB;
-        if (!$questionids) {
-            return [];
-        }
-        [$in, $params] = $DB->get_in_or_equal(array_unique($questionids), SQL_PARAMS_NAMED);
-        $rows = $DB->get_records_sql(
-            "SELECT came.questionid, came.questionbankentryid AS entryid, entry.questioncategoryid AS categoryid,
-                    newest.questionid AS newestid
-               FROM {question_versions} came
-               JOIN {question_bank_entries} entry ON entry.id = came.questionbankentryid
-               JOIN {question_versions} newest ON newest.questionbankentryid = entry.id
-              WHERE came.questionid $in
-                AND newest.version = (SELECT MAX(version)
-                                        FROM {question_versions}
-                                       WHERE questionbankentryid = entry.id)",
-            $params,
-        );
-        $newest = array_unique(array_map(fn($row) => (int) $row->newestid, $rows));
-        $tags = $newest ? \core_tag_tag::get_items_tags('core_question', 'question', $newest) : [];
-        $data = [];
-        foreach ($rows as $row) {
-            $names = [];
-            foreach ($tags[$row->newestid] ?? [] as $tag) {
-                // Plain text here; whoever prints it escapes it once.
-                $names[(int) $tag->id] = $tag->get_display_name(false);
-            }
-            $data[(int) $row->questionid] = (object) [
-                'entryid' => (int) $row->entryid,
-                'categoryid' => (int) $row->categoryid,
-                'tags' => $names,
-            ];
-        }
-        return $data;
     }
 
     /**

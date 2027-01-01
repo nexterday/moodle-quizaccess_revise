@@ -39,6 +39,17 @@ final class access {
     }
 
     /**
+     * Stops with "no permission" unless the signed-in person may change topics and material here.
+     *
+     * @param \context $context the quiz
+     */
+    public static function require_manage(\context $context): void {
+        if (!self::can_manage($context)) {
+            throw new \required_capability_exception($context, 'quizaccess/revise:manage', 'nopermissions', '');
+        }
+    }
+
+    /**
      * A staff right of somebody who is not suspended in the course.
      *
      * @param string $capability the right

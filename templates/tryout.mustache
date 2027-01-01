@@ -1,0 +1,109 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template quizaccess_revise/tryout
+
+    Choose wrong answers and see the path.
+
+    Example context (json):
+    {
+        "cmid": 12,
+        "action": "#",
+        "back": "#",
+        "places": [
+            {
+                "slotid": 3,
+                "label": "1. Sled on ice",
+                "random": false,
+                "questions": [],
+                "question": 55,
+                "chosen": true
+            }
+        ],
+        "levels": [
+            {
+                "value": 2,
+                "label": "Right and wrong, and marks",
+                "chosen": true
+            }
+        ],
+        "tried": true,
+        "stops": [
+            {
+                "number": 1,
+                "topic": "Friction",
+                "title": "Forces > Friction",
+                "minutes": "5 min",
+                "restricted": false
+            }
+        ],
+        "gaps": ["Momentum"],
+        "hasstops": true,
+        "hidden": false
+    }
+}}
+<p>{{#str}}tryout_info, quizaccess_revise{{/str}}</p>
+{{#tried}}
+    <section class="revise-result mb-4" aria-labelledby="revise-result">
+        <h3 class="h5" id="revise-result">{{#str}}tryout_result, quizaccess_revise{{/str}}</h3>
+        {{#hidden}}<p>{{#str}}tryout_hidden, quizaccess_revise{{/str}}</p>{{/hidden}}
+        {{#hasstops}}
+            <ol>
+                {{#stops}}
+                    <li>
+                        <strong>{{topic}}</strong>: {{title}} <span class="text-body-secondary">{{minutes}}</span>
+                        {{#restricted}}<div class="revise-warning">{{#str}}limit_restricted, quizaccess_revise{{/str}}</div>{{/restricted}}
+                    </li>
+                {{/stops}}
+            </ol>
+        {{/hasstops}}
+        {{#gaps}}<p class="revise-warning">{{#str}}tryout_gap, quizaccess_revise, {{.}}{{/str}}</p>{{/gaps}}
+        {{^hasstops}}<p>{{#str}}tryout_nothing, quizaccess_revise{{/str}}</p>{{/hasstops}}
+    </section>
+{{/tried}}
+<form method="get" action="{{action}}">
+    <input type="hidden" name="cmid" value="{{cmid}}">
+    <fieldset class="mb-3">
+        <legend class="h5 float-none">{{#str}}tryout_wrong, quizaccess_revise{{/str}}</legend>
+        <input type="hidden" name="wrong[0]" value="0">
+        {{#places}}
+            {{^random}}
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="revise-place-{{slotid}}" name="wrong[{{slotid}}]" value="{{question}}"{{#chosen}} checked{{/chosen}}>
+                    <label class="form-check-label" for="revise-place-{{slotid}}">{{label}}</label>
+                </div>
+            {{/random}}
+            {{#random}}
+                <div class="my-2">
+                    <label for="revise-place-{{slotid}}">{{label}}</label>
+                    <select class="form-select w-auto mw-100" id="revise-place-{{slotid}}" name="wrong[{{slotid}}]">
+                        <option value="0">{{#str}}tryout_right, quizaccess_revise{{/str}}</option>
+                        {{#questions}}<option value="{{id}}"{{#chosen}} selected{{/chosen}}>{{name}}</option>{{/questions}}
+                    </select>
+                </div>
+            {{/random}}
+        {{/places}}
+    </fieldset>
+    <div class="mb-3">
+        <label for="revise-level">{{#str}}level, quizaccess_revise{{/str}}</label>
+        <select class="form-select w-auto mw-100" id="revise-level" name="level">
+            {{#levels}}<option value="{{value}}"{{#chosen}} selected{{/chosen}}>{{label}}</option>{{/levels}}
+        </select>
+    </div>
+    <button class="btn btn-primary" type="submit">{{#str}}tryout_show, quizaccess_revise{{/str}}</button>
+    <a class="btn btn-secondary" href="{{back}}">{{#str}}back{{/str}}</a>
+</form>
