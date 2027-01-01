@@ -1,0 +1,106 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template quizaccess_revise/topic
+
+    One topic: its name on the left, its material on the right. Uses cmid, sesskey and action of the page around it.
+
+    Example context (json):
+    {
+        "cmid": 12,
+        "sesskey": "abc",
+        "action": "#",
+        "topicid": 1,
+        "sourceid": 7,
+        "name": "Friction",
+        "places": "Questions 1, 4",
+        "materials": [
+            {
+                "id": 4,
+                "title": "Forces > Friction",
+                "kind": "Book",
+                "url": "https://example.com/book",
+                "minutes": "5 min",
+                "start": "",
+                "check": "",
+                "warning": "",
+                "first": true,
+                "edit": "#",
+                "delete": "#"
+            }
+        ],
+        "hasmaterials": true,
+        "suggestions": [],
+        "full": false,
+        "add": "#",
+        "edit": "",
+        "delete": "#"
+    }
+}}
+<div class="revise-topic{{^hasmaterials}} revise-gap{{/hasmaterials}}">
+    <div class="revise-topic-name">
+        <h3 class="h5 mb-1">{{name}}</h3>
+        <p class="text-body-secondary mb-1">{{places}}</p>
+        {{#edit}}<a class="me-3" href="{{edit}}">{{#str}}edit{{/str}}<span class="visually-hidden"> {{name}}</span></a>{{/edit}}
+        {{#delete}}<a href="{{delete}}">{{#str}}delete{{/str}}<span class="visually-hidden"> {{name}}</span></a>{{/delete}}
+    </div>
+    <div class="revise-topic-material">
+        {{#hasmaterials}}
+            <ol class="list-unstyled mb-2">
+                {{#materials}}
+                    <li class="revise-material">
+                        <div class="revise-material-text">
+                            {{#url}}<a href="{{url}}">{{title}}</a>{{/url}}{{^url}}<span>{{title}}</span>{{/url}}
+                            <span class="text-body-secondary">{{kind}} {{minutes}} {{start}}</span>
+                            {{#check}}<div class="text-body-secondary">{{#str}}check, quizaccess_revise{{/str}}: {{check}}</div>{{/check}}
+                            {{#warning}}<div class="revise-warning">{{warning}}</div>{{/warning}}
+                        </div>
+                        <div class="revise-actions">
+                        {{^first}}
+                            <form method="post" action="{{action}}">
+                                <input type="hidden" name="cmid" value="{{cmid}}">
+                                <input type="hidden" name="sesskey" value="{{sesskey}}">
+                                <input type="hidden" name="action" value="up">
+                                <input type="hidden" name="id" value="{{id}}">
+                                <button class="btn btn-link border-0 p-0 align-baseline" type="submit">{{#str}}up{{/str}}<span class="visually-hidden"> {{title}}</span></button>
+                            </form>
+                        {{/first}}
+                        <a href="{{edit}}">{{#str}}edit{{/str}}<span class="visually-hidden"> {{title}}</span></a>
+                        <a href="{{delete}}">{{#str}}delete{{/str}}<span class="visually-hidden"> {{title}}</span></a>
+                        </div>
+                    </li>
+                {{/materials}}
+            </ol>
+        {{/hasmaterials}}
+        {{^hasmaterials}}
+            <p class="mb-2">{{#str}}gap, quizaccess_revise{{/str}}</p>
+            {{#suggestions}}
+                <form class="mb-2" method="post" action="{{action}}">
+                    <input type="hidden" name="cmid" value="{{cmid}}">
+                    <input type="hidden" name="sesskey" value="{{sesskey}}">
+                    <input type="hidden" name="action" value="add">
+                    <input type="hidden" name="topicid" value="{{topicid}}">
+                    <input type="hidden" name="sourceid" value="{{sourceid}}">
+                    <input type="hidden" name="target" value="{{value}}">
+                    <span>{{#str}}suggestion, quizaccess_revise{{/str}} {{title}}</span>
+                    <button class="btn btn-sm btn-secondary" type="submit">{{#str}}use, quizaccess_revise{{/str}}<span class="visually-hidden"> {{title}}</span></button>
+                </form>
+            {{/suggestions}}
+        {{/hasmaterials}}
+        {{^full}}<a href="{{add}}">{{#str}}material_add, quizaccess_revise{{/str}}<span class="visually-hidden"> {{name}}</span></a>{{/full}}
+    </div>
+</div>

@@ -17,6 +17,11 @@
 namespace quizaccess_revise\tests;
 
 use mod_quiz\quiz_settings;
+use quizaccess_revise\local\material;
+use quizaccess_revise\local\place;
+use quizaccess_revise\local\places;
+use quizaccess_revise\local\settings;
+use quizaccess_revise\local\topic_map;
 
 /**
  * Shared ground for the unit tests: a physics course with a quiz about motion and energy, and people with fixed names.
@@ -160,5 +165,65 @@ abstract class revise_testcase extends \advanced_testcase {
         global $DB;
         $DB->update_record('quiz', ['id' => $this->quiz->id] + $fields);
         quiz_grade_item_update($DB->get_record('quiz', ['id' => $this->quiz->id]));
+    }
+
+    /**
+     * Tags a question.
+     *
+     * @param int $questionid the question
+     * @param string $tag name of the tag
+     */
+    protected function tag(int $questionid, string $tag): void {
+        $this->getDataGenerator()->get_plugin_generator('core_question')
+            ->create_question_tag(['questionid' => $questionid, 'tag' => $tag]);
+    }
+
+    /**
+     * A page of the course.
+     *
+     * @param string $name its name
+     * @param array $settings more settings
+     * @return int course module id
+     */
+    protected function add_page(string $name, array $settings = []): int {
+        return (int) $this->getDataGenerator()
+            ->create_module('page', $settings + ['course' => $this->course->id, 'name' => $name])->cmid;
+    }
+
+    /**
+     * Deletes an activity, by the function each version of Moodle has for it.
+     *
+     * @param int $cmid the activity
+     */
+    protected function delete_activity(int $cmid): void {
+        if (method_exists(\core_courseformat\local\cmactions::class, 'delete')) {
+            \core_courseformat\formatactions::cm($this->course->id)->delete($cmid);
+        } else {
+            course_delete_module($cmid);
+        }
+    }
+
+    /**
+     * Places of the quiz.
+     *
+     * @return place[]
+     */
+    protected function places(): array {
+        return places::of_quiz((int) $this->quiz->id, \context_module::instance($this->quiz->cmid));
+    }
+
+    /**
+     * Gives a category of the quiz some material.
+     *
+     * @param \stdClass $category the category
+     * @param int $cmid the activity
+     * @param array $values other values of the material
+     * @return int id of the material
+     */
+    protected function add_material(\stdClass $category, int $cmid, array $values = []): int {
+        $map = new topic_map((int) $this->quiz->id, settings::TOPICS_CATEGORY);
+        $values += ['part' => 0, 'start' => 0, 'name' => 'Material', 'minutes' => 5, 'question' => '', 'answers' => []];
+        $topicid = $map->ensure(0, (int) $category->id, $this->places());
+        return $map->save_material(new material(...(['id' => 0, 'topicid' => $topicid, 'cmid' => $cmid] + $values)));
     }
 }

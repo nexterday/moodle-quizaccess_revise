@@ -59,6 +59,15 @@ final class settings {
     /** @var string A stop is done when its check was answered. */
     public const PROOF_CHECK = 'check';
 
+    /** @var string Topics are the tags of the questions. */
+    public const TOPICS_TAG = 'tag';
+
+    /** @var string Topics are the categories of the questions in the question bank. */
+    public const TOPICS_CATEGORY = 'category';
+
+    /** @var string The teacher names the topics and chooses their places in the quiz. */
+    public const TOPICS_HAND = 'hand';
+
     /**
      * Private: use one of the named constructors, which clean the values.
      *
@@ -70,6 +79,7 @@ final class settings {
      * @param int $opensafter days after which the next attempt opens anyway, 0 for never
      * @param int $startafter number of the attempt after which the first path is made
      * @param int $tellstaff rounds after which staff are told, 0 for never
+     * @param string $topicsource one of the TOPICS constants
      */
     private function __construct(
         /** @var string the preset these values started from */
@@ -88,6 +98,8 @@ final class settings {
         public readonly int $startafter,
         /** @var int rounds after which staff are told, 0 for never */
         public readonly int $tellstaff,
+        /** @var string one of the TOPICS constants */
+        public readonly string $topicsource = self::TOPICS_CATEGORY,
     ) {
     }
 
@@ -132,7 +144,27 @@ final class settings {
             self::whole($values, 'opensafter', $base->opensafter, 0, 365),
             self::whole($values, 'startafter', $base->startafter, 1, 10),
             self::whole($values, 'tellstaff', $base->tellstaff, 0, 20),
+            self::choice($values, 'topicsource', $base->topicsource, self::topic_sources()),
         );
+    }
+
+    /**
+     * Where topics can come from.
+     *
+     * @return string[]
+     */
+    public static function topic_sources(): array {
+        return [self::TOPICS_CATEGORY, self::TOPICS_TAG, self::TOPICS_HAND];
+    }
+
+    /**
+     * The same settings with some values changed.
+     *
+     * @param array $changes name of the setting => value
+     * @return self
+     */
+    public function with(array $changes): self {
+        return self::from_array($changes + get_object_vars($this));
     }
 
     /**

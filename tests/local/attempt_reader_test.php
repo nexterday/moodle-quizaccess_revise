@@ -32,17 +32,6 @@ use quizaccess_revise\tests\revise_testcase;
 #[CoversClass(attempt_reader::class)]
 #[CoversClass(answered_question::class)]
 final class attempt_reader_test extends revise_testcase {
-    /**
-     * Tags a question.
-     *
-     * @param int $questionid the question
-     * @param string $tag name of the tag
-     */
-    private function tag(int $questionid, string $tag): void {
-        $this->getDataGenerator()->get_plugin_generator('core_question')
-            ->create_question_tag(['questionid' => $questionid, 'tag' => $tag]);
-    }
-
     public function test_outcome_and_lost_marks(): void {
         $this->add_question($this->motion, 2);
         $this->add_question($this->energy, 3);

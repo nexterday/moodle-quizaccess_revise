@@ -1,0 +1,98 @@
+<?php
+// This file is part of Moodle - https://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+
+namespace quizaccess_revise\local;
+
+/**
+ * Decides which topics become the stops of a path, and in which order.
+ *
+ * It is given what the student may know (see verdict) and never uses more than that. Order and number of the stops are
+ * results too: "most lost marks first" would tell the marks of a quiz that hides them.
+ *
+ * @package    quizaccess_revise
+ * @copyright  2027 Nexterday {@link https://github.com/nexterday}
+ * @author     Nexterday
+ * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+final class path_builder {
+    /**
+     * A builder for one quiz and one person.
+     *
+     * @param settings $settings the settings of the quiz
+     * @param \Closure $usable function(material): bool, whether the person can open it now
+     */
+    public function __construct(
+        /** @var settings the settings of the quiz */
+        private readonly settings $settings,
+        /** @var \Closure function(material): bool, whether the person can open it now */
+        private readonly \Closure $usable,
+    ) {
+    }
+
+    /**
+     * The stops.
+     *
+     * @param topic[] $topics all topics of the quiz, in the order in which they come up
+     * @param answered_question[] $questions what became of the questions
+     * @param int $level what the student may know, one of the constants of verdict
+     * @param int $round how many paths this person had before in this quiz
+     * @param int[] $before topic id => how often it was a stop before
+     * @return array list of [topic, material]
+     */
+    public function stops(array $topics, array $questions, int $level, int $round = 0, array $before = []): array {
+        $stops = [];
+        foreach ($this->order($topics, $questions, $level) as $topic) {
+            // Topics without anything to open are left out before counting, so they do not take the place of others.
+            $materials = array_values(array_filter($topic->materials, $this->usable));
+            if ($materials) {
+                // Somebody who comes back to a topic gets the next material, not the one that did not help.
+                $stops[] = [$topic, $materials[($before[$topic->id] ?? 0) % count($materials)]];
+            }
+        }
+        $max = $this->settings->maxstops;
+        if ($level === verdict::NOTHING && count($stops) > $max) {
+            // Everybody gets the same part of a long list, and the next part after the next attempt.
+            $start = $round * $max % count($stops);
+            $stops = [...array_slice($stops, $start), ...array_slice($stops, 0, $start)];
+        }
+        return array_slice($stops, 0, $max);
+    }
+
+    /**
+     * Topics that count, the most important first.
+     *
+     * @param topic[] $topics all topics
+     * @param answered_question[] $questions what became of the questions
+     * @param int $level what the student may know
+     * @return topic[]
+     */
+    private function order(array $topics, array $questions, int $level): array {
+        if ($level === verdict::NOTHING) {
+            return $topics;
+        }
+        $missed = array_filter($questions, fn($question) => $question->was_missed());
+        $ranked = [];
+        foreach (array_values($topics) as $position => $topic) {
+            $mine = array_filter($missed, fn($question) => $topic->covers($question, $this->settings->topicsource));
+            if ($mine) {
+                $lost = $level === verdict::MARKS ? round(array_sum(array_column($mine, 'lost')), 5) : 0;
+                $ranked[] = [[-$lost, -count($mine), $position], $topic];
+            }
+        }
+        usort($ranked, fn($a, $b) => $a[0] <=> $b[0]);
+        return array_column($ranked, 1);
+    }
+}

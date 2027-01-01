@@ -62,7 +62,17 @@ final class verdict {
         // Created for the student, so that an own closing date counts.
         $quiz = quiz_settings::create((int) $attempt->quiz, (int) $attempt->userid)->get_quiz();
         $options = display_options::make_from_quiz($quiz, quiz_attempt_state($quiz, $attempt));
-        if (!$options->attempt || !$options->correctness || self::hidden_by_staff($quiz, (int) $attempt->userid)) {
+        return self::hidden_by_staff($quiz, (int) $attempt->userid) ? self::NOTHING : self::of_options($options);
+    }
+
+    /**
+     * What the review options alone allow.
+     *
+     * @param display_options $options the options at one moment
+     * @return int one of the constants
+     */
+    public static function of_options(display_options $options): int {
+        if (!$options->attempt || !$options->correctness) {
             return self::NOTHING;
         }
         return $options->marks >= display_options::MARK_AND_MAX ? self::MARKS : self::CORRECTNESS;

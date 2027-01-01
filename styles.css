@@ -1,0 +1,59 @@
+/* Topics of a quiz on the left, their material on the right. */
+.revise-topic {
+    display: grid;
+    gap: 0.5rem 1.5rem;
+    padding: 1rem;
+    border: 1px solid var(--bs-border-color);
+    border-bottom-width: 0;
+}
+
+.revise-map > li:first-child .revise-topic {
+    border-start-start-radius: 0.5rem;
+    border-start-end-radius: 0.5rem;
+}
+
+.revise-map > li:last-child .revise-topic {
+    border-bottom-width: 1px;
+    border-end-start-radius: 0.5rem;
+    border-end-end-radius: 0.5rem;
+}
+
+/* A gap is marked by its text as well, so the colour is never alone. */
+.revise-gap {
+    border-inline-start: 4px solid var(--bs-warning);
+}
+
+.revise-topic-name,
+.revise-topic-material,
+.revise-material-text {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.revise-material {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.75rem;
+    padding: 0.25rem 0;
+}
+
+.revise-material-text {
+    flex: 1 1 14rem;
+}
+
+.revise-actions {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+}
+
+.revise-warning {
+    color: var(--bs-warning-text-emphasis);
+}
+
+@media (min-width: 768px) {
+    .revise-topic {
+        grid-template-columns: minmax(12rem, 1fr) 2fr;
+    }
+}
