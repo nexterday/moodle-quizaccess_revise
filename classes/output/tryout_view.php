@@ -59,13 +59,14 @@ final class tryout_view implements \renderable, \templatable {
     #[\Override]
     public function export_for_template(\renderer_base $output): array {
         global $PAGE;
-        $missed = [];
+        $answered = [];
         $places = [];
         foreach ($this->page->places as $id => $place) {
             $chosen = (int) ($this->wrong[$id] ?? 0);
             $chosen = isset($place->questions[$chosen]) ? $chosen : 0;
-            if ($chosen) {
-                $missed[] = $place->missed($chosen);
+            if ($chosen || $place->questions) {
+                // At a random place nobody knows which question came, so the first one stands for a right answer.
+                $answered[] = $place->answered($chosen ?: array_key_first($place->questions), !$chosen);
             }
             $places[] = $this->place($place, $chosen);
         }
@@ -78,7 +79,7 @@ final class tryout_view implements \renderable, \templatable {
             ];
         }
         $tried = (bool) $this->wrong;
-        $stops = $tried ? $this->stops($missed) : [];
+        $stops = $tried ? $this->stops($answered) : [];
         return [
             'cmid' => (int) $this->page->cm->id,
             'action' => $PAGE->url->out_omit_querystring(),
@@ -88,7 +89,7 @@ final class tryout_view implements \renderable, \templatable {
             'tried' => $tried,
             'stops' => $stops,
             'hasstops' => (bool) $stops,
-            'gaps' => $tried ? $this->gaps($missed) : [],
+            'gaps' => $tried ? $this->gaps($answered) : [],
             'hidden' => $this->level === verdict::NOTHING,
         ];
     }
@@ -129,14 +130,14 @@ final class tryout_view implements \renderable, \templatable {
     /**
      * Topics of the wrong answers that lead to no stop, because students can open nothing for them.
      *
-     * @param array $missed the wrong answers
+     * @param array $answered the answers
      * @return string[]
      */
-    private function gaps(array $missed): array {
+    private function gaps(array $answered): array {
         $source = $this->page->settings->topicsource;
         $gaps = array_filter(
             $this->page->map->in_quiz($this->page->places),
-            fn($topic) => array_filter($missed, fn($question) => $topic->covers($question, $source))
+            fn($topic) => array_filter($answered, fn($question) => $question->was_missed() && $topic->covers($question, $source))
                 && !array_filter($topic->materials, $this->is_usable(...)),
         );
         return array_values(array_column($gaps, 'name'));
@@ -157,15 +158,15 @@ final class tryout_view implements \renderable, \templatable {
     /**
      * The path for these answers, with everything that is open to students in general.
      *
-     * @param array $missed the wrong answers
+     * @param array $answered the answers
      * @return array
      */
-    private function stops(array $missed): array {
+    private function stops(array $answered): array {
         $catalogue = $this->page->catalogue;
         $builder = new path_builder($this->page->settings, $this->is_usable(...));
         $stops = [];
         $topics = $this->page->map->in_quiz($this->page->places);
-        foreach ($builder->stops($topics, $missed, $this->level) as $position => [$topic, $material]) {
+        foreach ($builder->stops($topics, $answered, $this->level) as $position => [$topic, $material]) {
             $stops[] = [
                 'number' => $position + 1,
                 'topic' => $topic->name,

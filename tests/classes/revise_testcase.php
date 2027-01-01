@@ -17,10 +17,15 @@
 namespace quizaccess_revise\tests;
 
 use mod_quiz\quiz_settings;
+use quizaccess_revise\local\decision;
+use quizaccess_revise\local\gate;
 use quizaccess_revise\local\material;
+use quizaccess_revise\local\path;
 use quizaccess_revise\local\place;
 use quizaccess_revise\local\places;
 use quizaccess_revise\local\settings;
+use quizaccess_revise\local\store;
+use quizaccess_revise\local\student_page;
 use quizaccess_revise\local\topic_map;
 
 /**
@@ -225,5 +230,62 @@ abstract class revise_testcase extends \advanced_testcase {
         $values += ['part' => 0, 'start' => 0, 'name' => 'Material', 'minutes' => 5, 'question' => '', 'answers' => []];
         $topicid = $map->ensure(0, (int) $category->id, $this->places());
         return $map->save_material(new material(...(['id' => 0, 'topicid' => $topicid, 'cmid' => $cmid] + $values)));
+    }
+
+    /**
+     * Switches the rule on.
+     *
+     * @param string $preset name of the preset
+     * @param array $changes single values
+     */
+    protected function switch_on(string $preset = settings::WORKFIRST, array $changes = []): void {
+        store::save((int) $this->quiz->id, true, settings::from_preset($preset)->with($changes));
+    }
+
+    /**
+     * The page of a student, as path.php opens it.
+     *
+     * @param \stdClass|null $user somebody else than Mara
+     * @return student_page
+     */
+    protected function student_page(?\stdClass $user = null): student_page {
+        global $PAGE;
+        $this->setUser($user ?? $this->mara);
+        $PAGE = new \moodle_page();
+        $cm = get_fast_modinfo($this->course->id)->get_cm($this->quiz->cmid);
+        $PAGE->set_cm($cm);
+        return student_page::open($cm);
+    }
+
+    /**
+     * What the gate says to Mara about her last attempt.
+     *
+     * @param int|null $now the time, now when left out
+     * @return decision
+     */
+    protected function decide(?int $now = null): decision {
+        $quizobj = quiz_settings::create((int) $this->quiz->id, (int) $this->mara->id);
+        $gate = new gate($quizobj, store::of_quiz($quizobj->get_quiz()), (int) $this->mara->id);
+        return $gate->decide(gate::last_attempt((int) $this->quiz->id, (int) $this->mara->id), $now ?? time());
+    }
+
+    /**
+     * Names of the topics of a path.
+     *
+     * @param path|null $path the path
+     * @return string[]
+     */
+    protected function topics_of(?path $path): array {
+        return array_values(array_map(fn($stop) => $stop->topic, $path->stops ?? []));
+    }
+
+    /**
+     * Sets the passing grade.
+     *
+     * @param float $grade the grade
+     */
+    protected function set_passing_grade(float $grade): void {
+        global $DB;
+        $DB->set_field('grade_items', 'gradepass', $grade, ['itemmodule' => 'quiz', 'iteminstance' => $this->quiz->id]);
     }
 }

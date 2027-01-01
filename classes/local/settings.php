@@ -44,11 +44,20 @@ final class settings {
     /** @var string Basics that everybody has to know. */
     public const MASTERY = 'mastery';
 
+    /** @var string What the administrator of the site has set. */
+    public const SITE = 'site';
+
     /** @var string A path for everybody below the passing grade. */
     public const FROM_PASS = 'pass';
 
     /** @var string A path as soon as any mark was lost. */
     public const FROM_LOSS = 'loss';
+
+    /** @var string A topic counts only when too few of its marks were reached. */
+    public const FROM_TOPIC = 'topic';
+
+    /** @var int Characters of a text for students. */
+    public const MAX_TEXT = 500;
 
     /** @var string A stop is done when the material was open for some time. */
     public const PROOF_OPENED = 'opened';
@@ -80,6 +89,9 @@ final class settings {
      * @param int $startafter number of the attempt after which the first path is made
      * @param int $tellstaff rounds after which staff are told, 0 for never
      * @param string $topicsource one of the TOPICS constants
+     * @param int $topicshare percent of the marks of a topic that are enough, for FROM_TOPIC
+     * @param string $intro own text above the path
+     * @param string $hiddenintro own text above it when right and wrong may not be shown
      */
     private function __construct(
         /** @var string the preset these values started from */
@@ -100,6 +112,12 @@ final class settings {
         public readonly int $tellstaff,
         /** @var string one of the TOPICS constants */
         public readonly string $topicsource = self::TOPICS_CATEGORY,
+        /** @var int percent of the marks of a topic that are enough, for FROM_TOPIC */
+        public readonly int $topicshare = 50,
+        /** @var string own text above the path */
+        public readonly string $intro = '',
+        /** @var string own text above it when right and wrong may not be shown */
+        public readonly string $hiddenintro = '',
     ) {
     }
 
@@ -109,7 +127,7 @@ final class settings {
      * @return string[]
      */
     public static function presets(): array {
-        return [self::GENTLE, self::WORKFIRST, self::MASTERY];
+        return [self::GENTLE, self::WORKFIRST, self::MASTERY, self::SITE];
     }
 
     /**
@@ -122,6 +140,7 @@ final class settings {
         return match ($name) {
             self::WORKFIRST => new self($name, true, self::FROM_PASS, 5, self::PROOF_OPENED, 3, 1, 0),
             self::MASTERY => new self($name, true, self::FROM_PASS, 5, self::PROOF_CHECK, 0, 1, 2),
+            self::SITE => new self(...(site_settings::values() + get_object_vars(self::from_preset(self::WORKFIRST)))),
             default => new self(self::GENTLE, false, self::FROM_LOSS, 3, self::PROOF_OPENED, 0, 1, 0),
         };
     }
@@ -138,14 +157,46 @@ final class settings {
         return new self(
             $base->preset,
             self::whole($values, 'gate', (int) $base->gate, 0, 1) === 1,
-            self::choice($values, 'threshold', $base->threshold, [self::FROM_PASS, self::FROM_LOSS]),
+            self::choice($values, 'threshold', $base->threshold, self::thresholds()),
             self::whole($values, 'maxstops', $base->maxstops, 1, self::MAX_STOPS),
-            self::choice($values, 'proof', $base->proof, [self::PROOF_OPENED, self::PROOF_COMPLETION, self::PROOF_CHECK]),
+            self::choice($values, 'proof', $base->proof, self::proofs()),
             self::whole($values, 'opensafter', $base->opensafter, 0, 365),
             self::whole($values, 'startafter', $base->startafter, 1, 10),
             self::whole($values, 'tellstaff', $base->tellstaff, 0, 20),
             self::choice($values, 'topicsource', $base->topicsource, self::topic_sources()),
+            self::whole($values, 'topicshare', $base->topicshare, 1, 100),
+            self::text($values, 'intro'),
+            self::text($values, 'hiddenintro'),
         );
+    }
+
+    /**
+     * From which result on there is a path.
+     *
+     * @return string[]
+     */
+    public static function thresholds(): array {
+        return [self::FROM_PASS, self::FROM_LOSS, self::FROM_TOPIC];
+    }
+
+    /**
+     * How a stop can be done.
+     *
+     * @return string[]
+     */
+    public static function proofs(): array {
+        return [self::PROOF_OPENED, self::PROOF_COMPLETION, self::PROOF_CHECK];
+    }
+
+    /**
+     * Whether single values differ from the preset they started from.
+     *
+     * @return bool
+     */
+    public function is_changed(): bool {
+        $plain = get_object_vars(self::from_preset($this->preset));
+        // Where the topics come from is chosen on the page of the topics and is no part of a preset.
+        return array_diff_key(get_object_vars($this), ['topicsource' => 1]) != array_diff_key($plain, ['topicsource' => 1]);
     }
 
     /**
@@ -221,5 +272,17 @@ final class settings {
     private static function choice(array $values, string $name, string $default, array $allowed): string {
         $value = $values[$name] ?? $default;
         return in_array($value, $allowed, true) ? $value : $default;
+    }
+
+    /**
+     * A text for students, without tags and cut to its limit.
+     *
+     * @param array $values all values
+     * @param string $name the one to read
+     * @return string
+     */
+    private static function text(array $values, string $name): string {
+        $value = $values[$name] ?? '';
+        return is_string($value) ? trim(\core_text::substr(clean_param($value, PARAM_TEXT), 0, self::MAX_TEXT)) : '';
     }
 }

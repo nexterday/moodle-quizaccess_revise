@@ -55,7 +55,7 @@ final class path_builder_test extends \basic_testcase {
      */
     private function question(int $slot, int $category, float $lost): answered_question {
         $outcome = $lost > 0 ? answered_question::WRONG : answered_question::RIGHT;
-        return new answered_question($slot, $slot, $slot, $slot, $category, $outcome, $lost, []);
+        return new answered_question($slot, $slot, $slot, $slot, $category, $outcome, $lost, max(1.0, $lost), []);
     }
 
     /**

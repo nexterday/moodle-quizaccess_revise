@@ -1,0 +1,114 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template quizaccess_revise/path
+
+    The path: stops on a line, the open one with its material, the next attempt at the end.
+
+    Example context (json):
+    {
+        "quizurl": "#",
+        "hasstops": true,
+        "lines": ["About 9 minutes. Then you can start attempt 2."],
+        "stops": [
+            {
+                "number": 1,
+                "topic": "Friction",
+                "title": "Forces > Friction",
+                "minutes": "5 min",
+                "start": "",
+                "done": true,
+                "current": false,
+                "url": "#",
+                "panel": null
+            },
+            {
+                "number": 2,
+                "topic": "Inertia",
+                "title": "Sled on ice",
+                "minutes": "4 min",
+                "start": "",
+                "done": false,
+                "current": true,
+                "url": "",
+                "panel": {
+                    "content": "<p>A body keeps its speed as long as no force acts on it.</p>",
+                    "openurl": "#",
+                    "hasanswer": false,
+                    "answer": "",
+                    "check": {
+                        "cmid": 12,
+                        "stop": 2,
+                        "sesskey": "abc",
+                        "action": "#",
+                        "asks": true,
+                        "question": "What does a sled on ice do when nobody pushes it?",
+                        "options": [],
+                        "hasoptions": false,
+                        "maxlength": 1000,
+                        "typed": "",
+                        "draft": "quizaccess_revise-3-2",
+                        "about": "",
+                        "error": "",
+                        "button": "Done, next topic"
+                    }
+                }
+            }
+        ],
+        "next": {
+            "number": 3,
+            "name": "Attempt 2",
+            "open": false,
+            "about": "Opens after the last topic"
+        }
+    }
+}}
+{{^hasstops}}
+    <p>{{message}}</p>
+{{/hasstops}}
+{{#hasstops}}
+    {{#lines}}<p>{{.}}</p>{{/lines}}
+    <ol class="revise-path list-unstyled my-4">
+        {{#stops}}
+            <li class="revise-stop{{#done}} revise-stop-done{{/done}}{{#current}} revise-stop-current{{/current}}"{{#current}} aria-current="step"{{/current}}>
+                <div class="revise-stop-head">
+                    <span class="revise-dot" aria-hidden="true">{{^done}}{{number}}{{/done}}</span>
+                    <div class="revise-stop-text">
+                        {{#url}}<a href="{{url}}">{{topic}}</a>{{/url}}{{^url}}<strong>{{topic}}</strong>{{/url}}
+                        <div class="small text-body-secondary">
+                            {{#title}}<div>{{title}}</div>{{/title}}
+                            {{#done}}{{#str}}stop_isdone, quizaccess_revise{{/str}}{{/done}}{{^done}}{{minutes}} {{start}}{{/done}}
+                        </div>
+                    </div>
+                </div>
+                {{#panel}}{{> quizaccess_revise/path_panel }}{{/panel}}
+            </li>
+        {{/stops}}
+        {{#next}}
+            <li class="revise-stop{{#open}} revise-stop-open{{/open}}">
+                <div class="revise-stop-head">
+                    <span class="revise-dot revise-dot-goal" aria-hidden="true">{{number}}</span>
+                    <div class="revise-stop-text">
+                        {{#open}}<a href="{{quizurl}}">{{name}}</a>{{/open}}{{^open}}{{name}}{{/open}}
+                        <div class="small text-body-secondary">{{about}}</div>
+                    </div>
+                </div>
+            </li>
+        {{/next}}
+    </ol>
+{{/hasstops}}
+<a class="btn btn-secondary" href="{{quizurl}}">{{#str}}path_back, quizaccess_revise{{/str}}</a>

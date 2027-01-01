@@ -55,12 +55,13 @@ final class place {
     }
 
     /**
-     * The place as if one of its questions had been answered wrongly.
+     * The place as if one of its questions had been answered.
      *
      * @param int $questionid one of its questions
+     * @param bool $right whether the answer was right
      * @return answered_question
      */
-    public function missed(int $questionid): answered_question {
+    public function answered(int $questionid, bool $right = false): answered_question {
         $data = $this->questions[$questionid];
         return new answered_question(
             $this->slotid,
@@ -68,7 +69,8 @@ final class place {
             $questionid,
             $data->entryid,
             $data->categoryid,
-            answered_question::WRONG,
+            $right ? answered_question::RIGHT : answered_question::WRONG,
+            $right ? 0.0 : $this->maxmark,
             $this->maxmark,
             $data->tags,
         );

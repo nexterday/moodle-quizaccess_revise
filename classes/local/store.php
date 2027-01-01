@@ -35,8 +35,18 @@ final class store {
         global $DB;
         $row = $DB->get_record('quizaccess_revise', ['quizid' => $quizid]);
         return $row
-            ? [(bool) $row->enabled, settings::from_json($row->settings)]
-            : [false, settings::from_preset(settings::WORKFIRST)];
+            ? [(bool) $row->enabled, site_settings::apply(settings::from_json($row->settings))]
+            : [false, site_settings::apply(settings::from_preset(site_settings::preset()))];
+    }
+
+    /**
+     * Settings of a quiz that was loaded together with the fields of this plugin.
+     *
+     * @param \stdClass $quiz the quiz of quiz_settings
+     * @return settings
+     */
+    public static function of_quiz(\stdClass $quiz): settings {
+        return site_settings::apply(settings::from_json($quiz->revise_settings ?? null));
     }
 
     /**
@@ -70,6 +80,7 @@ final class store {
      */
     public static function delete(int $quizid): void {
         global $DB;
+        paths::delete('quizid = ?', [$quizid]);
         $topics = 'topicid IN (SELECT id FROM {quizaccess_revise_topic} WHERE quizid = ?)';
         $DB->delete_records_select('quizaccess_revise_material', $topics, [$quizid]);
         $DB->delete_records_select('quizaccess_revise_slot', $topics, [$quizid]);
