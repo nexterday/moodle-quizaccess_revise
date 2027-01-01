@@ -124,6 +124,21 @@ Without `public/` on Moodle 5.0. A pass ends with `OK` and shows no skipped or r
 - [ ] **TP-59 No permission.** A student who opens `report.php` or `exempt.php` is refused, a suspended teacher as well. Automatic: `report_test`.
 - [ ] **TP-60 Names as typed.** A student `<b>Ann</b>`, a topic "Work & power" and a reason "p<0.05 & more" appear exactly so.
 
+### Copies, backups and personal data
+
+- [ ] **TP-61 Whole course.** Back up the course with users and restore it as a new one. Every topic has its material, and the material opens in the new course, also the chapter and the glossary entry. A student in the middle of a path finds the same topics done as before. Automatic: `backup_test`.
+- [ ] **TP-62 Copy in the course.** Duplicate the quiz. Topics, material, the help button and all settings are the same, and nobody has a path in the copy. Automatic: `backup_test`.
+- [ ] **TP-63 Quiz alone.** Restore only the quiz into an empty course. All material is marked as missing with its old name, students get no path, and nothing points to the old course. Automatic: `backup_test`.
+- [ ] **TP-64 Questions elsewhere.** Topics from tags: restore where the tag has another number. The topic is found by its name. Automatic: `backup_test`.
+- [ ] **TP-65 Edited file.** Change values in `quiz.xml` of a backup: 9999 topics, an unknown preset, an exemption for nobody. Unknown values are replaced or left out, every page opens. Automatic: `backup_test`.
+- [ ] **TP-66 Without the right.** Restore as a teacher without "Change topics, material and rules". The quiz arrives with the rule switched off. Automatic: `backup_test`.
+- [ ] **TP-67 Without names.** Back up with anonymised users. No sentence of a check and no reason is in the file. Automatic: `backup_test`.
+- [ ] **TP-68 Command line.** `admin/cli/backup.php`, then `admin/cli/restore_backup.php`: same result as TP-61.
+- [ ] **TP-69 Data request.** Export a student, somebody who was only let through, and the teacher who decided. Each file holds the own data and no other name. With hidden results, the student is not told how a topic went. Automatic: `provider_test`.
+- [ ] **TP-70 Deletion request.** Delete the teacher: the exemption stays without the name. Delete the student: path and exemption are gone. Automatic: `provider_test`.
+- [ ] **TP-71 Log.** Finish a path, let somebody through, take it back: three entries in the log, none with a reason. Automatic: `event_test`.
+- [ ] **TP-72 Offer of another plugin.** A plugin offers a page of the course and one of another course. Only the first appears as a suggestion. Automatic: `event_test`.
+
 ## Tracing a fault
 
 - `quizaccess_revise` holds one row for each quiz, with the settings as JSON. A text that cannot be read counts as "Gentle", which keeps nobody out.

@@ -16,6 +16,7 @@
 
 namespace quizaccess_revise\output;
 
+use quizaccess_revise\hook\material_wanted;
 use quizaccess_revise\local\catalogue;
 use quizaccess_revise\local\material;
 use quizaccess_revise\local\place;
@@ -34,6 +35,9 @@ use quizaccess_revise\local\topic_map;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 final class map_view implements \renderable, \templatable {
+    /** @var int Offers of other plugins for one topic. */
+    private const MAX_OFFERS = 3;
+
     /** @var suggestions|null made only when a topic has no material yet */
     private ?suggestions $suggestions = null;
 
@@ -136,7 +140,7 @@ final class map_view implements \renderable, \templatable {
         $suggestions = [];
         if (!$topic->materials) {
             $this->suggestions ??= new suggestions($this->page->catalogue);
-            foreach ($this->suggestions->for_topic($topic) as $value => $title) {
+            foreach ($this->offers($topic) + $this->suggestions->for_topic($topic) as $value => $title) {
                 $suggestions[] = $ids + ['value' => $value, 'title' => $title];
             }
         }
@@ -156,6 +160,32 @@ final class map_view implements \renderable, \templatable {
             'delete' => $byhand || $unused
                 ? teacher_page::url($cmid, 'topics', ['action' => 'deletetopic', 'id' => $topic->id])->out(false) : '',
         ];
+    }
+
+    /**
+     * What other plugins offer for a topic. Only what this teacher could choose by hand is taken.
+     *
+     * @param topic $topic the topic
+     * @return string[] value to choose => title as plain text
+     */
+    private function offers(topic $topic): array {
+        $cm = $this->page->cm;
+        $hook = new material_wanted(
+            (int) $cm->course,
+            (int) $cm->id,
+            $topic->name,
+            $this->page->settings->topicsource,
+            $topic->sourceid,
+        );
+        \core\di::get(\core\hook\manager::class)->dispatch($hook);
+        $offers = [];
+        foreach ($hook->get_offers() as $value) {
+            $target = count($offers) < self::MAX_OFFERS ? $this->page->catalogue->parse($value) : null;
+            if ($target) {
+                $offers[$value] = $this->page->catalogue->title(...$target);
+            }
+        }
+        return $offers;
     }
 
     /**

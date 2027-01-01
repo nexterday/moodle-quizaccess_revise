@@ -16,6 +16,9 @@
 
 namespace quizaccess_revise\local;
 
+use quizaccess_revise\event\exemption_added;
+use quizaccess_revise\event\exemption_removed;
+
 /**
  * All exemptions of one quiz.
  *
@@ -110,7 +113,7 @@ final class exemptions {
                 $DB->delete_records('quizaccess_revise_exempt', ['id' => $old->id]);
             }
         }
-        $DB->insert_record('quizaccess_revise_exempt', $who + [
+        $id = $DB->insert_record('quizaccess_revise_exempt', $who + [
             'kind' => $new->kind,
             'attemptid' => $new->attemptid,
             'stops' => $new->stops,
@@ -120,6 +123,7 @@ final class exemptions {
         ]);
         $transaction->allow_commit();
         $this->rows = null;
+        exemption_added::create($this->event($this->all()[$id]))->trigger();
     }
 
     /**
@@ -129,8 +133,28 @@ final class exemptions {
      */
     public function delete(int $id): void {
         global $DB;
-        $DB->delete_records('quizaccess_revise_exempt', ['id' => $id, 'quizid' => $this->quizid]);
-        $this->rows = null;
+        $old = $this->all()[$id] ?? null;
+        if ($old) {
+            $DB->delete_records('quizaccess_revise_exempt', ['id' => $id]);
+            $this->rows = null;
+            exemption_removed::create($this->event($old))->trigger();
+        }
+    }
+
+    /**
+     * Values of an event.
+     *
+     * @param exemption $row what it is about
+     * @return array
+     */
+    private function event(exemption $row): array {
+        $cm = get_coursemodule_from_instance('quiz', $this->quizid, $this->courseid, false, MUST_EXIST);
+        return [
+            'objectid' => $row->id,
+            'context' => \context_module::instance($cm->id),
+            'relateduserid' => $row->userid ?: null,
+            'other' => ['groupid' => $row->groupid, 'kind' => $row->kind],
+        ];
     }
 
     /**
