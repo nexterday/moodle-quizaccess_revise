@@ -2,7 +2,7 @@
 
 A student who did badly in a quiz usually gets one thing before the next attempt: a waiting time. This quiz rule for Moodle replaces the wait with a short list of topics to look at again, each with its material.
 
-**State: in development.** This version stores the settings of a quiz and reads what was missed in an attempt. The path for students is not part of it yet, so switching it on changes nothing for them.
+**State: in development.** Teachers can connect topics with material, and students get their path. Messages, the page for staff, backup and the privacy functions follow.
 
 ## Requirements
 

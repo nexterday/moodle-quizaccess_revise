@@ -25,10 +25,13 @@
 
 use mod_quiz\local\access_rule_base;
 use mod_quiz\quiz_settings;
+use quizaccess_revise\form\quiz_fields;
 use quizaccess_revise\local\access;
+use quizaccess_revise\local\gate;
 use quizaccess_revise\local\settings;
 use quizaccess_revise\local\store;
 use quizaccess_revise\local\topic_map;
+use quizaccess_revise\output\notice;
 
 /**
  * Connects the plugin with the quiz. Everything it decides is worked out in classes/local.
@@ -45,13 +48,26 @@ class quizaccess_revise extends access_rule_base {
     }
 
     #[\Override]
+    public function prevent_new_attempt($numprevattempts, $lastattempt) {
+        $allowed = (int) $this->quiz->attempts;
+        if (!$lastattempt || ($allowed && $numprevattempts >= $allowed)) {
+            return false;
+        }
+        $gate = new gate($this->quizobj, store::of_quiz($this->quiz), (int) $lastattempt->userid);
+        $decision = $gate->decide_safely($lastattempt, $this->timenow);
+        return $decision->blocks
+            ? notice::waits($decision, (int) $lastattempt->attempt + 1, (int) $this->quizobj->get_cmid())
+            : false;
+    }
+
+    #[\Override]
     public function description() {
         $context = $this->quizobj->get_context();
         if (!access::can_manage($context)) {
-            return '';
+            return $this->offer();
         }
         // Only for staff: the way to the topics, and whether there is anything for students yet.
-        $settings = settings::from_json($this->quiz->revise_settings);
+        $settings = store::of_quiz($this->quiz);
         $stored = (new topic_map((int) $this->quiz->id, $settings->topicsource))->stored();
         $ready = count(array_filter($stored, fn($topic) => (bool) $topic->materials));
         $url = new moodle_url('/mod/quiz/accessrule/revise/topics.php', ['cmid' => $context->instanceid]);
@@ -61,26 +77,7 @@ class quizaccess_revise extends access_rule_base {
 
     #[\Override]
     public static function add_settings_form_fields(mod_quiz_mod_form $quizform, MoodleQuickForm $mform) {
-        // The fields stay visible for everybody who edits the quiz, but locked without the right to change them.
-        $locked = !access::can_manage($quizform->get_context());
-
-        $mform->addElement('advcheckbox', 'revise_enabled', get_string('enabled', 'quizaccess_revise'));
-        $mform->addHelpButton('revise_enabled', 'enabled', 'quizaccess_revise');
-
-        $options = [];
-        foreach (settings::presets() as $name) {
-            $options[$name] = get_string('preset_' . $name, 'quizaccess_revise');
-        }
-        $mform->addElement('select', 'revise_preset', get_string('preset', 'quizaccess_revise'), $options);
-        $mform->addHelpButton('revise_preset', 'preset', 'quizaccess_revise');
-        // Read here and not with the settings of every quiz page, because only this form needs it.
-        $mform->setDefault('revise_preset', store::load((int) $quizform->get_instance())[1]->preset);
-
-        if ($locked) {
-            $mform->hardFreeze(['revise_enabled', 'revise_preset']);
-        } else {
-            $mform->hideIf('revise_preset', 'revise_enabled', 'notchecked');
-        }
+        quiz_fields::add($mform, (int) $quizform->get_instance(), access::can_manage($quizform->get_context()));
     }
 
     #[\Override]
@@ -93,9 +90,7 @@ class quizaccess_revise extends access_rule_base {
         if (!$wason && empty($quiz->revise_enabled)) {
             return;
         }
-        // A new preset brings its own values. Where the topics come from belongs to the questions and stays.
-        $preset = $quiz->revise_preset ?? $old->preset;
-        $settings = $preset === $old->preset ? $old : settings::from_preset($preset)->with(['topicsource' => $old->topicsource]);
+        $settings = quiz_fields::read($quiz, $old);
         store::save((int) $quiz->id, !empty($quiz->revise_enabled), $settings);
     }
 
@@ -111,5 +106,25 @@ class quizaccess_revise extends access_rule_base {
             'LEFT JOIN {quizaccess_revise} revise ON revise.quizid = quiz.id',
             [],
         ];
+    }
+
+    /**
+     * What a student reads when the next attempt does not wait: an offer, or that an answer still has to be marked.
+     *
+     * @return string HTML
+     */
+    private function offer(): string {
+        global $USER;
+        $quizid = (int) $this->quiz->id;
+        $userid = (int) $USER->id;
+        $attempt = gate::last_attempt($quizid, $userid);
+        if (!$attempt || quiz_get_user_attempt_unfinished($quizid, $userid)) {
+            return '';
+        }
+        $decision = (new gate($this->quizobj, store::of_quiz($this->quiz), $userid))->decide_safely($attempt, $this->timenow);
+        $allowed = (int) $this->quiz->attempts;
+        $waits = $decision->blocks && (!$allowed || $attempt->attempt < $allowed);
+        // While it waits, the reason stands at the place of the button already.
+        return $waits ? '' : notice::offer($decision, (int) $this->quizobj->get_cmid());
     }
 }

@@ -57,3 +57,116 @@
         grid-template-columns: minmax(12rem, 1fr) 2fr;
     }
 }
+
+/*
+ * The path of a student. On a phone the open stop unfolds inside of the line. On wider screens the same elements form two
+ * columns: the line on the left, the open stop on the right over the full height.
+ */
+.revise-stop {
+    position: relative;
+    padding-bottom: 1.25rem;
+}
+
+.revise-stop-head {
+    display: flex;
+    gap: 0.75rem;
+}
+
+.revise-stop-text,
+.revise-panel {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.revise-dot {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    border: 2px solid var(--bs-secondary-color);
+    border-radius: 50%;
+    background: var(--bs-body-bg);
+}
+
+/* The line between two stops. It is drawn by each stop but the last. */
+.revise-stop:not(:last-child) .revise-stop-head::before {
+    content: "";
+    position: absolute;
+    inset-block: 2rem 0;
+    inset-inline-start: calc(1rem - 1px);
+    width: 2px;
+    background: var(--bs-border-color);
+}
+
+.revise-stop-done .revise-stop-head::before {
+    background: var(--bs-primary) !important; /* stylelint-disable-line declaration-no-important */
+}
+
+.revise-stop-current .revise-dot,
+.revise-stop-open .revise-dot {
+    border-color: var(--bs-primary);
+    color: var(--bs-link-color);
+    font-weight: bold;
+}
+
+.revise-stop-done .revise-dot {
+    border-color: var(--bs-primary);
+    background: var(--bs-primary);
+}
+
+/* A tick drawn with two borders. The word "Done" stands beside it. */
+.revise-stop-done .revise-dot::after {
+    content: "";
+    width: 0.45rem;
+    height: 0.85rem;
+    margin-top: -0.2rem;
+    border: solid #fff;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+}
+
+.revise-dot-goal {
+    border-radius: 0.5rem;
+}
+
+.revise-panel {
+    margin-top: 0.75rem;
+    margin-inline-start: 2.75rem;
+}
+
+.revise-check {
+    padding: 1rem;
+    border: 1px solid var(--bs-border-color);
+    border-radius: 0.5rem;
+}
+
+@media (min-width: 992px) {
+    /* One row for each stop, and a last one that takes the rest of the height of the open stop. */
+    .revise-path {
+        display: grid;
+        grid-template-columns: 16rem minmax(0, 1fr);
+        grid-template-rows: repeat(11, min-content) 1fr;
+        column-gap: 2rem;
+    }
+
+    .revise-stop {
+        display: contents;
+    }
+
+    .revise-stop-head {
+        position: relative;
+        grid-column: 1;
+        padding-bottom: 1.25rem;
+    }
+
+    .revise-panel {
+        grid-column: 2;
+        grid-row: 1 / -1;
+        margin: 0;
+        max-width: 48rem;
+    }
+}

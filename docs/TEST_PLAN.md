@@ -74,6 +74,28 @@ Without `public/` on Moodle 5.0. A pass ends with `OK` and shows no skipped or r
 - [ ] **TP-17 Another course.** In a second course with a page "Sled on ice" and a category "Inertia", take the topics over. The page is found by its name, everything else is listed as missing or not occurring. Automatic: `map_copier_test`.
 - [ ] **TP-18 Nobody else gets in.** As Mara, open the address of "Topics and material". "No permission", not an empty page. The same for a teacher who was suspended in the course. Automatic: `views_test`, `map_copier_test`.
 
+### The path of a student
+
+- [ ] **TP-20 Work first.** As Mara, answer one question about friction and both about free fall wrong, and hand in. The quiz page says "Before attempt 2, look at 2 topics again", with the day on which it opens anyway, and has no button for a new attempt. Automatic: `path.feature`, `gate_test`.
+- [ ] **TP-21 Order.** "Free fall" comes before "Friction", because two marks were lost there. Automatic: `gate_test`.
+- [ ] **TP-22 Least time.** Press "Done, next topic" at once. "Look at the material a little longer". Changing the clock of the computer does not help. After the time the next topic opens. Automatic: `student_page_test`.
+- [ ] **TP-23 Written check.** Preset Mastery. Enter "No": refused, and the word is still in the field. Write a sentence, leave the page without sending it and come back: it is still there. Automatic: `path.feature`.
+- [ ] **TP-24 Own question.** Choose a wrong answer: "That is not right". The answers keep their order after a reload, and the page source does not tell the right one. Automatic: `student_page_test`.
+- [ ] **TP-25 Done when complete.** Choose "the activity is complete". A page with manual completion needs the tick. A page that was complete long before only needs the time. Automatic: `student_page_test`.
+- [ ] **TP-26 Last topic.** "All done", and attempt 2 is a link. The button on the quiz page is back. Automatic: `path.feature`.
+- [ ] **TP-27 Opens anyway.** Set "It opens anyway after" to 1 day and the time of handing in to two days ago. The button is there, and the topics are still offered. Automatic: `gate_test`.
+- [ ] **TP-28 Right and wrong hidden.** Switch off "Whether correct" in the review options. A perfect and a poor attempt give the same topics in the same order, and the page says why. Automatic: `gate_test`.
+- [ ] **TP-29 Passing grade.** Passing grade 6: an attempt with 6.67 has no path, one with 3.33 has. With hidden marks every wrong answer counts. Automatic: `gate_test`.
+- [ ] **TP-30 An essay waits for its marks.** No path, no waiting, and the quiz page says so. After marking the path is there. Automatic: `gate_test`.
+- [ ] **TP-31 Material disappears.** Hide the material of an open topic: the topic leaves the path. Delete all of it: attempt 2 is open. Automatic: `gate_test`.
+- [ ] **TP-32 Regrade.** From fail to pass: the path is gone. Back again: it is there, and what was done stays done. Automatic: `gate_test`.
+- [ ] **TP-33 Two windows.** Open the same topic twice, send both. The first answer stays, nothing breaks. Automatic: `student_page_test`.
+- [ ] **TP-34 Setting changed in the middle.** Change "Work first" to "Mastery" while Mara is on her path. She keeps her date and her kind of check. "Gentle" frees her at once. The form tells how many students are in the middle. Automatic: `gate_test`.
+- [ ] **TP-35 Fixed for the site.** As administrator, lock "It opens anyway after" at 7 days. Every quiz follows, and the field cannot be changed. Automatic: `site_settings_test`.
+- [ ] **TP-36 The Moodle app.** Start attempt 2 in the app: it shows the same reason with a link. Automatic for the web service: `gate_test`.
+- [ ] **TP-37 Foreign stop.** Change `stop=` in the address to a number of somebody else. The own path appears. Automatic: `student_page_test`.
+- [ ] **TP-38 Film.** A film that starts at 3:25 plays from there, as an uploaded file and on YouTube.
+
 ## Tracing a fault
 
 - `quizaccess_revise` holds one row for each quiz, with the settings as JSON. A text that cannot be read counts as "Gentle", which keeps nobody out.

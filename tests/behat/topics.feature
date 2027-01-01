@@ -83,3 +83,26 @@ Feature: Connect the topics of a quiz with material
   Scenario: Students have no way in
     Given I am on the "Motion and energy" "quiz activity" page logged in as mara
     Then I should not see "Topics and material"
+
+  @javascript
+  Scenario: Own values of a quiz
+    Given I am on the "Motion and energy" "quiz activity editing" page logged in as tomas
+    And I expand all fieldsets
+    And I should not see "How strict"
+    When I set the field "Revise before retry" to "1"
+    And I should not see "Topics at most"
+    And I set the field "How strict" to "Own values"
+    And I set the following fields to these values:
+      | Topics at most        | 2                          |
+      | It opens anyway after | 7 days                     |
+      | A topic is done when  | a short check is answered  |
+      | Text above the topics | Take your time.            |
+    And I press "Save and display"
+    And I am on the "Motion and energy" "quiz activity editing" page
+    And I expand all fieldsets
+    Then the following fields match these values:
+      | How strict            | Own values                 |
+      | Topics at most        | 2                          |
+      | It opens anyway after | 7 days                     |
+      | A topic is done when  | a short check is answered  |
+      | Text above the topics | Take your time.            |

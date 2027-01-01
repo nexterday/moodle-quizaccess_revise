@@ -45,7 +45,7 @@ final class path_builder {
     /**
      * The stops.
      *
-     * @param topic[] $topics all topics of the quiz, in the order in which they come up
+     * @param topic[] $topics all topics of the quiz; their order counts only when nothing may be known
      * @param answered_question[] $questions what became of the questions
      * @param int $level what the student may know, one of the constants of verdict
      * @param int $round how many paths this person had before in this quiz
@@ -83,16 +83,40 @@ final class path_builder {
         if ($level === verdict::NOTHING) {
             return $topics;
         }
-        $missed = array_filter($questions, fn($question) => $question->was_missed());
         $ranked = [];
-        foreach (array_values($topics) as $position => $topic) {
-            $mine = array_filter($missed, fn($question) => $topic->covers($question, $this->settings->topicsource));
-            if ($mine) {
-                $lost = $level === verdict::MARKS ? round(array_sum(array_column($mine, 'lost')), 5) : 0;
-                $ranked[] = [[-$lost, -count($mine), $position], $topic];
+        foreach ($topics as $topic) {
+            $all = array_filter($questions, fn($question) => $topic->covers($question, $this->settings->topicsource));
+            $missed = array_filter($all, fn($question) => $question->was_missed());
+            if ($missed && $this->counts($all, $level)) {
+                $lost = $level === verdict::MARKS ? round(array_sum(array_column($missed, 'lost')), 5) : 0;
+                // With the same result, the topic that came up first in the quiz comes first.
+                $ranked[] = [[-$lost, -count($missed), min(array_column($missed, 'slot')), $topic->id], $topic];
             }
         }
         usort($ranked, fn($a, $b) => $a[0] <=> $b[0]);
         return array_column($ranked, 1);
+    }
+
+    /**
+     * Whether a topic went badly enough. Only the setting "per topic" makes a difference here.
+     *
+     * @param answered_question[] $questions all questions of the topic
+     * @param int $level what the student may know
+     * @return bool
+     */
+    private function counts(array $questions, int $level): bool {
+        if ($this->settings->threshold !== settings::FROM_TOPIC) {
+            return true;
+        }
+        $marked = array_filter($questions, fn($question) => $question->outcome !== answered_question::NOTHING);
+        if ($level === verdict::MARKS) {
+            $worth = array_sum(array_column($marked, 'maxmark'));
+            $reached = $worth - array_sum(array_column($marked, 'lost'));
+        } else {
+            // Without marks only the number of right answers may play a part.
+            $worth = count($marked);
+            $reached = count(array_filter($marked, fn($question) => !$question->was_missed()));
+        }
+        return $worth <= 0 || $reached / $worth * 100 < $this->settings->topicshare - 0.00001;
     }
 }

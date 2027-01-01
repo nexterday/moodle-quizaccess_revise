@@ -50,6 +50,15 @@ final class access {
     }
 
     /**
+     * Stops with "no permission" unless the signed-in person takes part in this quiz.
+     *
+     * @param \context $context the quiz
+     */
+    public static function require_attempt(\context $context): void {
+        require_capability('mod/quiz:attempt', $context);
+    }
+
+    /**
      * A staff right of somebody who is not suspended in the course.
      *
      * @param string $capability the right

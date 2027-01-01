@@ -50,6 +50,7 @@ final class answered_question {
      * @param int $categoryid category of the question
      * @param string $outcome one of the constants
      * @param float $lost marks that were lost
+     * @param float $maxmark marks it is worth
      * @param string[] $tags tags of the newest version, tag id => name
      */
     public function __construct(
@@ -67,6 +68,8 @@ final class answered_question {
         public readonly string $outcome,
         /** @var float marks that were lost */
         public readonly float $lost,
+        /** @var float marks it is worth */
+        public readonly float $maxmark,
         /** @var string[] tags of the newest version, tag id => name */
         public readonly array $tags,
     ) {

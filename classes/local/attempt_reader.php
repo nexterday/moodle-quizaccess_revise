@@ -68,6 +68,7 @@ final class attempt_reader {
                 $entry->categoryid ?? 0,
                 self::outcome($step),
                 self::lost($step),
+                (float) $step->maxmark,
                 $entry->tags ?? [],
             );
         }
