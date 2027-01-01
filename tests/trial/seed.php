@@ -113,6 +113,7 @@ $film = $generator->create_module('url', [
     'section' => 2,
     'externalurl' => 'https://example.com/feather.mp4',
 ]);
+$generator->create_module('forum', ['course' => $course->id, 'name' => 'Questions about physics', 'section' => 1]);
 $words = $generator->create_module('glossary', ['course' => $course->id, 'name' => 'Words of physics', 'section' => 3]);
 $work = $generator->get_plugin_generator('mod_glossary')
     ->create_content($words, ['concept' => 'Work', 'definition' => 'Force times distance, measured in joules.', 'approved' => 1]);

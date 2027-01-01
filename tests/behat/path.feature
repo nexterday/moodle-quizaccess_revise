@@ -111,3 +111,35 @@ Feature: Look at missed topics again before the next attempt
     And I log out
     And I am on the "Motion and energy" "quiz activity" page logged in as tomas
     And I should not see "to look at again"
+
+  @javascript
+  Scenario: Ask for help with a topic that came up again
+    Given the following "activities" exist:
+      | activity | name                    | course | idnumber |
+      | forum    | Questions about physics | PH1    | forum1   |
+    And the following "quizaccess_revise > rules" exist:
+      | quiz              | preset |
+      | Motion and energy | gentle |
+    And the following "quizaccess_revise > materials" exist:
+      | quiz              | topic  | activity |
+      | Motion and energy | Motion | page1    |
+    And I am on the "Motion and energy" "quiz activity" page logged in as tomas
+    And I follow "Topics and material"
+    And I set the field "The button leads to" to "Questions about physics"
+    And I press "Save"
+    And the field "The button leads to" matches value "Questions about physics"
+    And user "mara" has attempted "Motion and energy" with responses:
+      | slot | response |
+      | 1    | False    |
+      | 2    | True     |
+    When I am on the "Motion and energy" "quiz activity" page logged in as mara
+    And I follow "Go to the topics"
+    Then I should not see "Ask for help"
+    And user "mara" has attempted "Motion and energy" with responses:
+      | slot | response |
+      | 1    | False    |
+      | 2    | True     |
+    And I reload the page
+    And I set the field "Write the topic into my question" to "1"
+    And I press "Ask for help"
+    And the field "Message" matches expression "/topic \"Motion\"/"

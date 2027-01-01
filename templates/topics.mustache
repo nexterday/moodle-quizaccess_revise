@@ -67,6 +67,18 @@
         "nothing": "",
         "unused": [],
         "hasunused": false,
+        "help": [
+            {
+                "name": "Week 1",
+                "activities": [
+                    {
+                        "value": "14-0",
+                        "title": "Questions about physics",
+                        "chosen": true
+                    }
+                ]
+            }
+        ],
         "addtopic": "",
         "tryout": "#",
         "copy": "#"
@@ -106,3 +118,22 @@
         {{#unused}}<li>{{> quizaccess_revise/topic}}</li>{{/unused}}
     </ul>
 {{/hasunused}}
+<form class="mt-4" method="post" action="{{action}}">
+    <input type="hidden" name="cmid" value="{{cmid}}">
+    <input type="hidden" name="sesskey" value="{{sesskey}}">
+    <input type="hidden" name="action" value="help">
+    <h3 class="h5">{{#str}}help_ask, quizaccess_revise{{/str}}</h3>
+    <p>{{#str}}help_info, quizaccess_revise{{/str}}</p>
+    <div class="d-flex flex-wrap align-items-center gap-2">
+        <label for="revise-help">{{#str}}help_where, quizaccess_revise{{/str}}</label>
+        <select class="form-select w-auto mw-100" id="revise-help" name="help">
+            <option value="0-0">{{#str}}none{{/str}}</option>
+            {{#help}}
+                <optgroup label="{{name}}">
+                    {{#activities}}<option value="{{value}}"{{#chosen}} selected{{/chosen}}>{{title}}</option>{{/activities}}
+                </optgroup>
+            {{/help}}
+        </select>
+        <button class="btn btn-secondary" type="submit">{{#str}}save{{/str}}</button>
+    </div>
+</form>

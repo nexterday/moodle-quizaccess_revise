@@ -124,6 +124,8 @@ final class path_view implements \renderable, \templatable {
             }
         } else if ($next) {
             $sentences[] = get_string('path_free', 'quizaccess_revise', $next);
+        } else if ($this->page->is_over()) {
+            $sentences[] = get_string('path_over', 'quizaccess_revise');
         }
         $lines[] = implode(' ', $sentences);
         return array_values(array_filter($lines, fn($line) => $line !== ''));
@@ -176,7 +178,25 @@ final class path_view implements \renderable, \templatable {
             'check' => $stop->timedone ? null : $this->check($stop),
             'answer' => $stop->answer,
             'hasanswer' => $stop->answer !== '',
+            'help' => $this->help($stop),
         ];
+    }
+
+    /**
+     * The button for somebody who meets the same topic again.
+     *
+     * @param stop $stop the stop
+     * @return array|null
+     */
+    private function help(stop $stop): ?array {
+        $cm = $this->page->help($stop);
+        return $cm ? [
+            'action' => (new \moodle_url('/mod/quiz/accessrule/revise/help.php'))->out(false),
+            'cmid' => (int) $this->page->cm->id,
+            'stop' => $stop->id,
+            'name' => $cm->get_formatted_name(['escape' => false]),
+            'prefill' => student_page::can_prefill($cm),
+        ] : null;
     }
 
     /**

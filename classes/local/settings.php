@@ -47,6 +47,9 @@ final class settings {
     /** @var string What the administrator of the site has set. */
     public const SITE = 'site';
 
+    /** @var string[] Values that belong to one quiz and are no part of a preset. */
+    public const OF_QUIZ = ['topicsource', 'help'];
+
     /** @var string A path for everybody below the passing grade. */
     public const FROM_PASS = 'pass';
 
@@ -90,6 +93,7 @@ final class settings {
      * @param int $tellstaff rounds after which staff are told, 0 for never
      * @param string $topicsource one of the TOPICS constants
      * @param int $topicshare percent of the marks of a topic that are enough, for FROM_TOPIC
+     * @param int $help activity behind "Ask for help", 0 for none
      * @param string $intro own text above the path
      * @param string $hiddenintro own text above it when right and wrong may not be shown
      */
@@ -114,6 +118,8 @@ final class settings {
         public readonly string $topicsource = self::TOPICS_CATEGORY,
         /** @var int percent of the marks of a topic that are enough, for FROM_TOPIC */
         public readonly int $topicshare = 50,
+        /** @var int activity behind "Ask for help", 0 for none */
+        public readonly int $help = 0,
         /** @var string own text above the path */
         public readonly string $intro = '',
         /** @var string own text above it when right and wrong may not be shown */
@@ -165,6 +171,7 @@ final class settings {
             self::whole($values, 'tellstaff', $base->tellstaff, 0, 20),
             self::choice($values, 'topicsource', $base->topicsource, self::topic_sources()),
             self::whole($values, 'topicshare', $base->topicshare, 1, 100),
+            self::whole($values, 'help', 0, 0, PHP_INT_MAX),
             self::text($values, 'intro'),
             self::text($values, 'hiddenintro'),
         );
@@ -195,8 +202,8 @@ final class settings {
      */
     public function is_changed(): bool {
         $plain = get_object_vars(self::from_preset($this->preset));
-        // Where the topics come from is chosen on the page of the topics and is no part of a preset.
-        return array_diff_key(get_object_vars($this), ['topicsource' => 1]) != array_diff_key($plain, ['topicsource' => 1]);
+        $single = array_flip(self::OF_QUIZ);
+        return array_diff_key(get_object_vars($this), $single) != array_diff_key($plain, $single);
     }
 
     /**
@@ -206,6 +213,15 @@ final class settings {
      */
     public static function topic_sources(): array {
         return [self::TOPICS_CATEGORY, self::TOPICS_TAG, self::TOPICS_HAND];
+    }
+
+    /**
+     * The values that stay when another preset is chosen.
+     *
+     * @return array name of the setting => value
+     */
+    public function of_quiz(): array {
+        return array_intersect_key(get_object_vars($this), array_flip(self::OF_QUIZ));
     }
 
     /**
