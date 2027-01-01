@@ -17,7 +17,10 @@
 namespace quizaccess_revise;
 
 use core\event\course_reset_ended;
+use core\event\group_deleted;
+use mod_quiz\event\attempt_regraded;
 use mod_quiz\event\question_manually_graded;
+use quizaccess_revise\local\effect;
 use quizaccess_revise\local\paths;
 use quizaccess_revise\task\tell_student;
 
@@ -47,6 +50,27 @@ final class observers {
         $task = tell_student::for_attempt((int) $event->other['attemptid']);
         $task->set_next_run_time(time() + self::PAUSE);
         \core\task\manager::queue_adhoc_task($task, true);
+        $userid = (int) $DB->get_field('quiz_attempts', 'userid', ['id' => $event->other['attemptid']]);
+        effect::measure_later((int) $event->other['quizid'], $userid, (int) $event->other['attemptid']);
+    }
+
+    /**
+     * New marks can change how the topics of the last path went.
+     *
+     * @param attempt_regraded $event the event
+     */
+    public static function attempt_regraded(attempt_regraded $event): void {
+        effect::measure_later((int) $event->other['quizid'], (int) $event->relateduserid, (int) $event->objectid);
+    }
+
+    /**
+     * A deleted group takes its exemptions along.
+     *
+     * @param group_deleted $event the event
+     */
+    public static function group_deleted(group_deleted $event): void {
+        global $DB;
+        $DB->delete_records('quizaccess_revise_exempt', ['groupid' => $event->objectid]);
     }
 
     /**
@@ -55,8 +79,15 @@ final class observers {
      * @param course_reset_ended $event the event
      */
     public static function course_reset_ended(course_reset_ended $event): void {
+        global $DB;
         paths::delete(
             'quizid IN (SELECT id FROM {quiz} WHERE course = ?) AND attemptid NOT IN (SELECT id FROM {quiz_attempts})',
+            [$event->courseid],
+        );
+        $DB->delete_records_select(
+            'quizaccess_revise_exempt',
+            'attemptid > 0 AND quizid IN (SELECT id FROM {quiz} WHERE course = ?)
+                AND attemptid NOT IN (SELECT id FROM {quiz_attempts})',
             [$event->courseid],
         );
     }

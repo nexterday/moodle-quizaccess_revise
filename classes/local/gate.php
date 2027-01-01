@@ -44,6 +44,9 @@ final class gate {
     /** @var catalogue activities as the student sees them */
     public readonly catalogue $catalogue;
 
+    /** @var exemptions decisions of staff about single people */
+    private readonly exemptions $exemptions;
+
     /**
      * The gate for one student.
      *
@@ -61,6 +64,7 @@ final class gate {
     ) {
         $modinfo = get_fast_modinfo($quizobj->get_courseid(), $userid);
         $this->catalogue = new catalogue($modinfo, (int) $quizobj->get_cmid());
+        $this->exemptions = new exemptions((int) $quizobj->get_quizid(), (int) $quizobj->get_courseid());
     }
 
     /**
@@ -108,7 +112,7 @@ final class gate {
         }
         $path = paths::find((int) $attempt->id);
         $level = verdict::of_attempt($attempt);
-        $basis = $level . '-' . $attempt->timemodified;
+        $basis = implode('-', [$level, $attempt->timemodified, $this->max_stops()]);
         if (!$path || ($path->state !== path::DONE && $path->basis !== $basis)) {
             $questions = $level === verdict::NOTHING ? [] : attempt_reader::questions($attempt);
             foreach ($questions as $question) {
@@ -151,7 +155,18 @@ final class gate {
         // Somebody in the middle keeps the earlier promise, and gets an easier setting at once.
         $opens = array_filter([$path->timeopens, self::opens($attempt, $this->settings)]);
         $opens = $opens ? min($opens) : 0;
-        return new decision(decision::REVISE, $this->settings->gate && !($opens && $now >= $opens), $path, $opens, $left);
+        $waits = $this->settings->gate && !($opens && $now >= $opens)
+            && !$this->exemptions->is_free($this->userid, (int) $attempt->id);
+        return new decision(decision::REVISE, $waits, $path, $opens, $left);
+    }
+
+    /**
+     * Number of topics this student gets at most.
+     *
+     * @return int
+     */
+    private function max_stops(): int {
+        return $this->exemptions->max_stops($this->userid, $this->settings->maxstops);
     }
 
     /**
@@ -241,7 +256,8 @@ final class gate {
             $topics = $map->in_quiz(places::of_quiz((int) $attempt->quiz, $this->quizobj->get_context()));
         }
         [$round, $before] = paths::before($attempt);
-        $builder = new path_builder($this->settings, $this->is_usable(...));
+        $settings = $this->settings->with(['maxstops' => $this->max_stops()]);
+        $builder = new path_builder($settings, $this->is_usable(...));
         return $builder->stops($topics, $questions, $level, $round, $before);
     }
 

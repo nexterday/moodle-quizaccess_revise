@@ -28,6 +28,13 @@ namespace quizaccess_revise\local;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 final class access {
+    /** @var string Settings, topics and material. */
+    public const MANAGE = 'quizaccess/revise:manage';
+    /** @var string The page for staff. */
+    public const VIEW = 'quizaccess/revise:viewreport';
+    /** @var string Let somebody through. */
+    public const EXEMPT = 'quizaccess/revise:exempt';
+
     /**
      * Whether the signed-in person may change settings, topics and material here.
      *
@@ -35,18 +42,110 @@ final class access {
      * @return bool
      */
     public static function can_manage(\context $context): bool {
-        return self::allowed('quizaccess/revise:manage', $context);
+        return self::allowed(self::MANAGE, $context);
     }
 
     /**
-     * Stops with "no permission" unless the signed-in person may change topics and material here.
+     * Whether the signed-in person may see how students are doing here.
      *
      * @param \context $context the quiz
+     * @return bool
      */
-    public static function require_manage(\context $context): void {
-        if (!self::can_manage($context)) {
-            throw new \required_capability_exception($context, 'quizaccess/revise:manage', 'nopermissions', '');
+    public static function can_view(\context $context): bool {
+        return self::allowed(self::VIEW, $context);
+    }
+
+    /**
+     * Whether the signed-in person may let somebody through here.
+     *
+     * @param \context $context the quiz
+     * @return bool
+     */
+    public static function can_exempt(\context $context): bool {
+        return self::allowed(self::EXEMPT, $context);
+    }
+
+    /**
+     * Stops with "no permission" unless the signed-in person has a staff right here.
+     *
+     * @param string $capability one of the constants
+     * @param \context $context the quiz
+     */
+    public static function require_right(string $capability, \context $context): void {
+        if (!self::allowed($capability, $context)) {
+            throw new \required_capability_exception($context, $capability, 'nopermissions', '');
         }
+    }
+
+    /**
+     * Students the signed-in person may see: active in the course, and in the chosen group or the own ones.
+     *
+     * @param \cm_info $cm the quiz
+     * @param bool $chosen whether the menu of groups on the page counts
+     * @return array [SQL that gives the ids, named parameters]
+     */
+    public static function students_sql(\cm_info $cm, bool $chosen = true): array {
+        global $DB;
+        [$sql, $params] = get_enrolled_sql($cm->context, 'mod/quiz:attempt', 0, true);
+        $group = $chosen ? (int) groups_get_activity_group($cm, true) : 0;
+        if ($group) {
+            $groups = [$group];
+        } else if (self::sees_all_groups($cm)) {
+            return [$sql, $params];
+        } else {
+            $groups = array_keys(groups_get_activity_allowed_groups($cm));
+        }
+        // In no group means nobody, never everybody.
+        [$in, $ids] = $DB->get_in_or_equal($groups, SQL_PARAMS_NAMED, 'revisegroup', true, 0);
+        $sql = "SELECT m.userid FROM {groups_members} m WHERE m.groupid $in AND m.userid IN ($sql)";
+        return [$sql, $params + $ids];
+    }
+
+    /**
+     * Whether the signed-in person may see one student.
+     *
+     * @param \cm_info $cm the quiz
+     * @param int $userid the student
+     * @return bool
+     */
+    public static function can_see_student(\cm_info $cm, int $userid): bool {
+        global $DB;
+        [$sql, $params] = self::students_sql($cm, false);
+        return $DB->record_exists_select('user', "id = :revisestudent AND id IN ($sql)", $params + ['revisestudent' => $userid]);
+    }
+
+    /**
+     * Whether the signed-in person may decide something for a whole group.
+     *
+     * @param \cm_info $cm the quiz
+     * @param int $groupid the group
+     * @return bool
+     */
+    public static function can_see_group(\cm_info $cm, int $groupid): bool {
+        return isset(self::groups($cm)[$groupid]);
+    }
+
+    /**
+     * Groups the signed-in person may choose.
+     *
+     * @param \cm_info $cm the quiz
+     * @return \stdClass[] id => group
+     */
+    public static function groups(\cm_info $cm): array {
+        return self::sees_all_groups($cm)
+            ? groups_get_all_groups($cm->course, 0, $cm->groupingid, 'g.*', false, true)
+            : groups_get_activity_allowed_groups($cm);
+    }
+
+    /**
+     * Whether no group hides anybody from the signed-in person.
+     *
+     * @param \cm_info $cm the quiz
+     * @return bool
+     */
+    private static function sees_all_groups(\cm_info $cm): bool {
+        return groups_get_activity_groupmode($cm) != SEPARATEGROUPS
+            || has_capability('moodle/site:accessallgroups', $cm->context);
     }
 
     /**

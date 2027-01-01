@@ -143,3 +143,30 @@ Feature: Look at missed topics again before the next attempt
     And I set the field "Write the topic into my question" to "1"
     And I press "Ask for help"
     And the field "Message" matches expression "/topic \"Motion\"/"
+
+  @javascript @accessibility
+  Scenario: Let a student through
+    Given the following "quizaccess_revise > rules" exist:
+      | quiz              | preset  |
+      | Motion and energy | mastery |
+    And the following "quizaccess_revise > materials" exist:
+      | quiz              | topic  | activity |
+      | Motion and energy | Motion | page1    |
+    And user "mara" has attempted "Motion and energy" with responses:
+      | slot | response |
+      | 1    | False    |
+      | 2    | True     |
+    And I am on the "Motion and energy" "quiz activity" page logged in as mara
+    And I should not see "Re-attempt quiz"
+    When I am on the "Motion and energy" "quiz activity" page logged in as tomas
+    And I follow "How students get on"
+    Then I should see "Done: 0 of 1 topics." in the "Mara" "list_item"
+    And I should see "Attempt 2 waits for the topics." in the "Mara" "list_item"
+    And the page should meet accessibility standards
+    And I click on "Let through" "link" in the "Mara" "list_item"
+    And I set the field "Reason" to "Was ill & has a note"
+    And I press "Save changes"
+    And I should see "Was ill & has a note"
+    And I should see "Attempt 2 is open." in the "Mara" "list_item"
+    And I am on the "Motion and energy" "quiz activity" page logged in as mara
+    And I should see "Re-attempt quiz"

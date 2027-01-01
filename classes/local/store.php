@@ -81,6 +81,7 @@ final class store {
     public static function delete(int $quizid): void {
         global $DB;
         paths::delete('quizid = ?', [$quizid]);
+        $DB->delete_records('quizaccess_revise_exempt', ['quizid' => $quizid]);
         $topics = 'topicid IN (SELECT id FROM {quizaccess_revise_topic} WHERE quizid = ?)';
         $DB->delete_records_select('quizaccess_revise_material', $topics, [$quizid]);
         $DB->delete_records_select('quizaccess_revise_slot', $topics, [$quizid]);

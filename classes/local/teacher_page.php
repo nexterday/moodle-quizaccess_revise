@@ -19,7 +19,7 @@ namespace quizaccess_revise\local;
 use mod_quiz\quiz_settings;
 
 /**
- * Opens a page for the people who set up a quiz: same checks, same frame for all of them.
+ * Opens a page for staff: same checks, same frame for all of them.
  *
  * @package    quizaccess_revise
  * @copyright  2027 Nexterday {@link https://github.com/nexterday}
@@ -64,11 +64,18 @@ final class teacher_page {
      * @param string $script name of the page without ".php"
      * @param string $title identifier of its title
      * @param array $params further parameters of its address
+     * @param string $right the right it needs, one of the constants of access
      * @return self
      */
-    public static function open(\cm_info $cm, string $script, string $title, array $params = []): self {
+    public static function open(
+        \cm_info $cm,
+        string $script,
+        string $title,
+        array $params = [],
+        string $right = access::MANAGE,
+    ): self {
         global $PAGE;
-        access::require_manage($cm->context);
+        access::require_right($right, $cm->context);
         $PAGE->set_url(self::url((int) $cm->id, $script, $params));
         $PAGE->set_pagelayout('incourse');
         $PAGE->add_body_class('limitedwidth');

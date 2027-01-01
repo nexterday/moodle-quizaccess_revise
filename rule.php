@@ -30,6 +30,7 @@ use quizaccess_revise\local\access;
 use quizaccess_revise\local\gate;
 use quizaccess_revise\local\settings;
 use quizaccess_revise\local\store;
+use quizaccess_revise\local\teacher_page;
 use quizaccess_revise\local\topic_map;
 use quizaccess_revise\output\notice;
 
@@ -63,16 +64,28 @@ class quizaccess_revise extends access_rule_base {
     #[\Override]
     public function description() {
         $context = $this->quizobj->get_context();
+        $report = access::can_view($context)
+            ? html_writer::link($this->page('report'), get_string('report', 'quizaccess_revise')) : '';
         if (!access::can_manage($context)) {
-            return $this->offer();
+            return $report ?: $this->offer();
         }
         // Only for staff: the way to the topics, and whether there is anything for students yet.
         $settings = store::of_quiz($this->quiz);
         $stored = (new topic_map((int) $this->quiz->id, $settings->topicsource))->stored();
         $ready = count(array_filter($stored, fn($topic) => (bool) $topic->materials));
-        $url = new moodle_url('/mod/quiz/accessrule/revise/topics.php', ['cmid' => $context->instanceid]);
-        return get_string($ready ? 'staff_ready' : 'staff_nothing', 'quizaccess_revise', $ready) . ' '
-            . html_writer::link($url, get_string('topics', 'quizaccess_revise'));
+        $topics = html_writer::link($this->page('topics'), get_string('topics', 'quizaccess_revise'));
+        $state = get_string($ready ? 'staff_ready' : 'staff_nothing', 'quizaccess_revise', $ready);
+        return "$state $topics" . ($report ? " | $report" : '');
+    }
+
+    /**
+     * Address of a page for staff.
+     *
+     * @param string $script its name
+     * @return moodle_url
+     */
+    private function page(string $script): moodle_url {
+        return teacher_page::url((int) $this->quizobj->get_cmid(), $script);
     }
 
     #[\Override]

@@ -108,6 +108,22 @@ Without `public/` on Moodle 5.0. A pass ends with `OK` and shows no skipped or r
 - [ ] **TP-46 Tutors of other groups.** Separate groups: only tutors of Mara's group and staff who see all groups get the message. Without a group only the latter. A suspended tutor gets none. Automatic: `help_test`.
 - [ ] **TP-47 Results are hidden for everybody.** Four attempts in a row: no message to staff and no button for help, because the topics say nothing about the person. Automatic: `help_test`.
 
+### Staff
+
+- [ ] **TP-48 How students get on.** As Tomas, open "How students get on" from the quiz page. Students with open topics are listed, those who are stuck first. Somebody who has started a newer attempt is not listed. Automatic: `report_test`.
+- [ ] **TP-49 Stuck.** Mara gets friction for the third time: "Again and again: Friction". Somebody without progress for 7 days: "No progress for 7 days". Automatic: `report_test`.
+- [ ] **TP-50 Effect of a path.** Mara misses friction and free fall, then only free fall. After cron the page shows 1 of 1 for friction and 0 of 1 for free fall. Automatic: `report_test`.
+- [ ] **TP-51 New marks.** Regrade the second attempt so that free fall is right. After cron it is 1 of 1. Delete the attempt: "not known yet". Automatic: `report_test`.
+- [ ] **TP-52 Material that hardly helps.** Five students open the same page, four miss the topic again. The page is marked. With four students nothing is said. Automatic: `report_test`.
+- [ ] **TP-53 Hidden results.** Paths of a quiz that hides right and wrong are not counted, and the page says so. Automatic: `report_test`.
+- [ ] **TP-54 Let through once.** With "Mastery", let Mara through. Her button is back at once, after the next attempt she waits again. Automatic: `report_test`, `path.feature`.
+- [ ] **TP-55 Fewer topics.** Mara has five topics and has done none. Give her at most two: her path has two. Automatic: `report_test`.
+- [ ] **TP-56 A group never waits.** Free a group. Somebody who joins later is free too, somebody who leaves is not. Delete the group: the exemption is gone. Automatic: `report_test`.
+- [ ] **TP-57 The form refuses.** Nobody chosen, a student and a group at once, "this once" for a group or without any attempt, a reason of blanks. Automatic: `report_test`.
+- [ ] **TP-58 Separate groups.** A tutor sees only students of the own groups, in the list, in all counts, in the form and among the exemptions. A tutor in no group sees nobody. Changing `userid` or `delete` in the address leads nowhere. Automatic: `report_test`.
+- [ ] **TP-59 No permission.** A student who opens `report.php` or `exempt.php` is refused, a suspended teacher as well. Automatic: `report_test`.
+- [ ] **TP-60 Names as typed.** A student `<b>Ann</b>`, a topic "Work & power" and a reason "p<0.05 & more" appear exactly so.
+
 ## Tracing a fault
 
 - `quizaccess_revise` holds one row for each quiz, with the settings as JSON. A text that cannot be read counts as "Gentle", which keeps nobody out.
