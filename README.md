@@ -78,8 +78,8 @@ Not tried: a real class, the Moodle app on a phone, and playing a film on YouTub
 
 | | |
 |:--|:--|
-| Checks | [Runs on GitHub](https://github.com/nexterday/moodle-quizaccess_revise/actions/workflows/ci.yml) |
-| Release | [All releases](https://github.com/nexterday/moodle-quizaccess_revise/releases), [changes](CHANGELOG.md), [updating](UPGRADING.md) |
+| Checks | [![Result of the latest checks](https://img.shields.io/github/actions/workflow/status/nexterday/moodle-quizaccess_revise/ci.yml?branch=main&style=flat-square&label=&color=57534c)](https://github.com/nexterday/moodle-quizaccess_revise/actions/workflows/ci.yml) |
+| Release | [![Latest release](https://img.shields.io/github/v/release/nexterday/moodle-quizaccess_revise?include_prereleases&style=flat-square&label=&color=57534c)](https://github.com/nexterday/moodle-quizaccess_revise/releases), [changes](CHANGELOG.md), [updating](UPGRADING.md) |
 | Moodle | 5.0 to 5.3 |
 | Licence | [GPL-3.0-or-later](LICENSE), use at your own risk |
 | Security | [Report a problem](SECURITY.md) |
