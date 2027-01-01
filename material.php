@@ -38,13 +38,16 @@ $params = $id ? ['id' => $id] : ['topicid' => $topicid, 'sourceid' => $sourceid]
 $page = teacher_page::open($cm, 'material', $id ? 'material_edit' : 'material_add', $params);
 
 $old = $id ? $page->map->require_material($id) : null;
+$topicid = $old->topicid ?? $topicid;
 $name = '';
-foreach ($page->map->in_quiz($page->places) as $topic) {
-    if ($old ? $topic->id === $old->topicid : [$topic->id, $topic->sourceid] === [$topicid, $sourceid]) {
+$topics = $page->map->in_quiz($page->places());
+// A topic that has left the quiz keeps its material, and that can still be changed.
+foreach ([...$topics, ...$page->map->unused($topics)] as $topic) {
+    if ($topicid ? $topic->id === $topicid : !$topic->id && $topic->sourceid === $sourceid) {
         $name = $topic->name;
     }
 }
-if (!$old && $name === '') {
+if ($name === '') {
     throw new moodle_exception('error_notopic', 'quizaccess_revise', $page->home());
 }
 
@@ -56,7 +59,7 @@ if ($form->is_cancelled()) {
     redirect($page->home());
 }
 if ($data = $form->get_data()) {
-    $topicid = $old ? $old->topicid : $page->map->ensure($topicid, $sourceid, $page->places);
+    $topicid = $page->map->ensure($topicid, $sourceid, $page->places());
     $page->map->save_material(material::to_material($data, $id, $topicid, $page->catalogue));
     redirect($page->home(), get_string('changessaved'), null, \core\output\notification::NOTIFY_SUCCESS);
 }

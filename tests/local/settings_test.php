@@ -61,6 +61,12 @@ final class settings_test extends revise_testcase {
         $this->assertEquals(settings::from_preset('gentle'), settings::from_array(['preset' => ['mastery']]));
     }
 
+    public function test_text_stays_as_typed(): void {
+        $settings = settings::from_array(['preset' => settings::GENTLE, 'intro' => ' Keep v<c & p<0.05 in mind. ']);
+        $this->assertSame('Keep v<c & p<0.05 in mind.', $settings->intro);
+        $this->assertSame($settings->intro, settings::from_json($settings->to_json())->intro);
+    }
+
     public function test_unreadable_text_locks_nobody_out(): void {
         foreach ([null, '', 'x', '[]', '"a"', '{"format":99,"preset":"mastery"}', '{"preset":"mastery"}'] as $text) {
             $this->assertFalse(settings::from_json($text)->gate, (string) $text);

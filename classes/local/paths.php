@@ -185,26 +185,38 @@ final class paths {
     }
 
     /**
-     * How many people are in the middle of a path.
+     * How many people are in the middle of a path, of those the signed-in person may see.
      *
-     * @param int $quizid the quiz
+     * @param \cm_info $cm the quiz
      * @return int
      */
-    public static function count_open(int $quizid): int {
+    public static function count_open(\cm_info $cm): int {
         global $DB;
-        return $DB->count_records('quizaccess_revise_path', ['quizid' => $quizid, 'state' => path::OPEN]);
+        [$students, $params] = access::students_sql($cm, false);
+        $params += ['revisequiz' => $cm->instance, 'revisestate' => path::OPEN];
+        // Somebody who went on to a newer attempt has left the old path behind, also when it was never finished.
+        return $DB->count_records_sql(
+            "SELECT COUNT(1)
+               FROM {quizaccess_revise_path} p
+              WHERE p.quizid = :revisequiz AND p.state = :revisestate AND p.userid IN ($students)
+                    AND NOT EXISTS (SELECT 1
+                                      FROM {quiz_attempts} n
+                                     WHERE n.quiz = p.quizid AND n.userid = p.userid AND n.preview = 0 AND n.id > p.attemptid)",
+            $params,
+        );
     }
 
     /**
      * What this person had before in this quiz.
      *
      * @param \stdClass $attempt the attempt the new path follows
+     * @param bool $missed only topics that were missed, without paths that gave everybody the same
      * @return array [number of paths, topic id => how often it was a stop]
      */
-    public static function before(\stdClass $attempt): array {
+    public static function before(\stdClass $attempt, bool $missed = false): array {
         global $DB;
         $params = ['quizid' => $attempt->quiz, 'userid' => $attempt->userid, 'attemptid' => $attempt->id];
-        $where = 'p.quizid = :quizid AND p.userid = :userid AND p.attemptid < :attemptid';
+        $where = 'p.quizid = :quizid AND p.userid = :userid AND p.attemptid < :attemptid' . ($missed ? ' AND p.level > 0' : '');
         $count = $DB->count_records_sql("SELECT COUNT(1) FROM {quizaccess_revise_path} p WHERE $where", $params);
         $topics = $count ? $DB->get_records_sql_menu(
             "SELECT s.topicid, COUNT(1)

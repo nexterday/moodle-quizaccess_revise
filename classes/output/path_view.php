@@ -167,7 +167,13 @@ final class path_view implements \renderable, \templatable {
         $page = $this->page;
         $material = $stop->material;
         $cm = $page->cm->get_modinfo()->get_cm($material->cmid);
-        $content = reader::content($material, $cm);
+        try {
+            $content = reader::content($material, $cm);
+        } catch (\Throwable $e) {
+            // An address or a filter that fails must not close the way to the next attempt. The link to the activity is left.
+            debugging('Revise before retry could not show material: ' . $e->getMessage(), DEBUG_NORMAL, $e->getTrace());
+            $content = null;
+        }
         if ($content !== null) {
             // It stands on the page now, so the time starts.
             paths::opened($stop, $page->now);

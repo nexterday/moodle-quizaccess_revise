@@ -78,7 +78,7 @@ final class site_settings_test extends revise_testcase {
             'revise_intro' => 'Hello <b>all</b>',
         ];
         $own = quiz_fields::read($data, $old);
-        $this->assertSame([3, 5, 'check', 'Hello all'], [$own->maxstops, $own->opensafter, $own->proof, $own->intro]);
+        $this->assertSame([3, 5, 'check', 'Hello <b>all</b>'], [$own->maxstops, $own->opensafter, $own->proof, $own->intro]);
         $this->assertTrue($own->is_changed());
         $this->assertSame(settings::TOPICS_TAG, $own->topicsource);
         $this->assertTrue($own->gate);

@@ -61,7 +61,7 @@ final class tryout_view implements \renderable, \templatable {
         global $PAGE;
         $answered = [];
         $places = [];
-        foreach ($this->page->places as $id => $place) {
+        foreach ($this->page->places() as $id => $place) {
             $chosen = (int) ($this->wrong[$id] ?? 0);
             $chosen = isset($place->questions[$chosen]) ? $chosen : 0;
             if ($chosen || $place->questions) {
@@ -128,19 +128,22 @@ final class tryout_view implements \renderable, \templatable {
     }
 
     /**
-     * Topics of the wrong answers that lead to no stop, because students can open nothing for them.
+     * Sentences about topics of the wrong answers that lead to no stop, because students can open nothing for them.
+     *
+     * The sentence is not built in the template: Moodle 5.0 and 5.1 render the result of a helper once more, so braces in
+     * the name of a topic would work as template code.
      *
      * @param array $answered the answers
-     * @return string[]
+     * @return string[] plain text
      */
     private function gaps(array $answered): array {
         $source = $this->page->settings->topicsource;
         $gaps = array_filter(
-            $this->page->map->in_quiz($this->page->places),
+            $this->page->map->in_quiz($this->page->places()),
             fn($topic) => array_filter($answered, fn($question) => $question->was_missed() && $topic->covers($question, $source))
                 && !array_filter($topic->materials, $this->is_usable(...)),
         );
-        return array_values(array_column($gaps, 'name'));
+        return array_values(array_map(fn($topic) => get_string('tryout_gap', 'quizaccess_revise', $topic->name), $gaps));
     }
 
     /**
@@ -165,7 +168,7 @@ final class tryout_view implements \renderable, \templatable {
         $catalogue = $this->page->catalogue;
         $builder = new path_builder($this->page->settings, $this->is_usable(...));
         $stops = [];
-        $topics = $this->page->map->in_quiz($this->page->places);
+        $topics = $this->page->map->in_quiz($this->page->places());
         foreach ($builder->stops($topics, $answered, $this->level) as $position => [$topic, $material]) {
             $stops[] = [
                 'number' => $position + 1,

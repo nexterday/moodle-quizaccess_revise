@@ -71,7 +71,7 @@
                 {{/stops}}
             </ol>
         {{/hasstops}}
-        {{#gaps}}<p class="revise-warning">{{#str}}tryout_gap, quizaccess_revise, {{.}}{{/str}}</p>{{/gaps}}
+        {{#gaps}}<p class="revise-warning">{{.}}</p>{{/gaps}}
         {{^hasstops}}<p>{{#str}}tryout_nothing, quizaccess_revise{{/str}}</p>{{/hasstops}}
     </section>
 {{/tried}}

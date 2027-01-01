@@ -100,7 +100,7 @@ class restore_quizaccess_revise_subplugin extends restore_mod_quiz_access_subplu
             'quizid' => $this->quizid(),
             'source' => $data['source'],
             'sourceid' => $data['source'] === settings::TOPICS_HAND ? 0 : (int) $data['sourceid'],
-            'name' => core_text::substr(clean_param($data['name'], PARAM_TEXT), 0, 255),
+            'name' => core_text::substr(clean_param($data['name'], PARAM_RAW_TRIMMED), 0, 255),
             'timemodified' => time(),
         ]);
         $this->set_mapping('quizaccess_revise_topic', $data['id'], $id);
@@ -132,8 +132,8 @@ class restore_quizaccess_revise_subplugin extends restore_mod_quiz_access_subplu
             return;
         }
         $row = ['topicid' => $topicid] + $data;
-        $row['name'] = clean_param($data['name'], PARAM_TEXT);
-        $row['checktext'] = clean_param((string) $data['checktext'], PARAM_TEXT);
+        $row['name'] = clean_param($data['name'], PARAM_RAW_TRIMMED);
+        $row['checktext'] = clean_param((string) $data['checktext'], PARAM_RAW_TRIMMED);
         $id = $DB->insert_record('quizaccess_revise_material', material::from_row((object) $row)->to_columns() + [
             'topicid' => $topicid,
             'sortorder' => $order,
@@ -163,7 +163,7 @@ class restore_quizaccess_revise_subplugin extends restore_mod_quiz_access_subplu
             'kind' => $data['kind'],
             'attemptid' => $data['kind'] === exemption::ONCE ? (int) $data['attemptid'] : 0,
             'stops' => $data['kind'] === exemption::SHORT ? max(1, min(settings::MAX_STOPS, (int) $data['stops'])) : 0,
-            'reason' => core_text::substr(clean_param((string) $data['reason'], PARAM_TEXT), 0, 255),
+            'reason' => core_text::substr(clean_param((string) $data['reason'], PARAM_RAW_TRIMMED), 0, 255),
             'usermodified' => (int) $this->get_mappingid('user', $data['usermodified'], 0),
             'timecreated' => (int) $data['timecreated'],
         ]);
@@ -218,7 +218,7 @@ class restore_quizaccess_revise_subplugin extends restore_mod_quiz_access_subplu
             'sortorder' => max(0, min(99, (int) $data['sortorder'])),
             'timeopened' => (int) $data['timeopened'],
             'timedone' => (int) $data['timedone'],
-            'answer' => core_text::substr(clean_param((string) $data['answer'], PARAM_TEXT), 0, 1000),
+            'answer' => core_text::substr(clean_param((string) $data['answer'], PARAM_RAW_TRIMMED), 0, 1000),
             'better' => in_array((string) $data['better'], ['0', '1'], true) ? (int) $data['better'] : null,
         ]);
     }

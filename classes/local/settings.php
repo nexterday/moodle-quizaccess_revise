@@ -299,6 +299,6 @@ final class settings {
      */
     private static function text(array $values, string $name): string {
         $value = $values[$name] ?? '';
-        return is_string($value) ? trim(\core_text::substr(clean_param($value, PARAM_TEXT), 0, self::MAX_TEXT)) : '';
+        return is_string($value) ? trim(\core_text::substr(clean_param($value, PARAM_RAW_TRIMMED), 0, self::MAX_TEXT)) : '';
     }
 }

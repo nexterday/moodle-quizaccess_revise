@@ -153,8 +153,10 @@ final class report_view implements \renderable, \templatable {
      */
     private function exemptions(): array {
         $groups = access::groups($this->page->cm);
-        $rows = array_filter($this->exemptions->all(), fn($row) => $row->userid
-            ? access::can_see_student($this->page->cm, $row->userid) : isset($groups[$row->groupid]));
+        $rows = $this->exemptions->all();
+        $seen = array_flip(access::visible($this->page->cm, array_column($rows, 'userid')));
+        $rows = array_filter($rows, fn($row) => $row->userid
+            ? isset($seen[$row->userid]) : isset($groups[$row->groupid]));
         $names = $this->names([...array_column($rows, 'userid'), ...array_column($rows, 'by')]);
         $context = ['context' => $this->page->cm->context, 'escape' => false];
         $list = [];

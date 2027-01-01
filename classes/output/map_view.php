@@ -56,7 +56,7 @@ final class map_view implements \renderable, \templatable {
     public function export_for_template(\renderer_base $output): array {
         $page = $this->page;
         $cmid = (int) $page->cm->id;
-        $topics = $page->map->in_quiz($page->places);
+        $topics = $page->map->in_quiz($page->places());
         $ready = count(array_filter($topics, fn($topic) => (bool) $topic->materials));
         $byhand = $page->settings->topicsource === settings::TOPICS_HAND;
         return [
@@ -70,7 +70,7 @@ final class map_view implements \renderable, \templatable {
             'topics' => array_map(fn($topic) => $this->topic($topic), $topics),
             'hastopics' => (bool) $topics,
             'nothing' => get_string(
-                $page->places ? 'notopics_' . $page->settings->topicsource : 'noquestions',
+                $page->places() ? 'notopics_' . $page->settings->topicsource : 'noquestions',
                 'quizaccess_revise',
             ),
             'unused' => array_map(fn($topic) => $this->topic($topic, true), $byhand ? [] : $page->map->unused($topics)),
@@ -92,7 +92,7 @@ final class map_view implements \renderable, \templatable {
         foreach (settings::topic_sources() as $source) {
             $count = $source === settings::TOPICS_HAND
                 ? count((new topic_map($this->page->map->quizid, $source))->stored())
-                : count(topic_map::occurring($this->page->places, $source));
+                : count(topic_map::occurring($this->page->places(), $source));
             $sources[] = [
                 'value' => $source,
                 'label' => get_string('source_' . $source, 'quizaccess_revise', $count),
@@ -134,7 +134,7 @@ final class map_view implements \renderable, \templatable {
         $cmid = (int) $this->page->cm->id;
         $numbers = array_map(
             fn(place $place) => $place->number,
-            array_intersect_key($this->page->places, array_flip($topic->slotids)),
+            array_intersect_key($this->page->places(), array_flip($topic->slotids)),
         );
         $ids = ['topicid' => $topic->id, 'sourceid' => $topic->sourceid];
         $suggestions = [];

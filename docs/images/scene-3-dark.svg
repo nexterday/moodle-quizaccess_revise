@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 264" role="img" aria-labelledby="t">
+<title id="t">Three steps. A list has inertia and friction. The teacher hides the page about inertia. If inertia has more material, the next piece takes its place. If not, the topic leaves the list, and attempt 2 waits for friction only.</title>
+<g font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace">
+<rect x="2" y="16" width="284" height="242" fill="none" stroke="#6e7681" stroke-width="1.6"/>
+<rect x="16" y="4" width="119" height="24" fill="#0d1117"/>
+<text x="24" y="22" font-size="17" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">1 The list</text>
+<path d="M36 79V90" fill="none" stroke="#6e7681" stroke-width="2.4" stroke-dasharray="3 4"/>
+<circle cx="36" cy="68" r="9" fill="none" stroke="#5eead4" stroke-width="2.4"/>
+<circle cx="36" cy="68" r="3.5" fill="#5eead4"/>
+<text x="58" y="73" font-size="16" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">Inertia</text>
+<path d="M36 112V123" fill="none" stroke="#6e7681" stroke-width="2.4" stroke-dasharray="3 4"/>
+<circle cx="36" cy="101" r="9" fill="none" stroke="#6e7681" stroke-width="2.4"/>
+<text x="58" y="106" font-size="16" font-weight="400" fill="#9198a1" text-anchor="start" xml:space="preserve">Friction</text>
+<rect x="27" y="125" width="18" height="18" rx="3" fill="none" stroke="#6e7681" stroke-width="2.4"/>
+<text x="58" y="139" font-size="16" font-weight="400" fill="#9198a1" text-anchor="start" xml:space="preserve">Attempt 2</text>
+<text x="20" y="208" font-size="16" font-weight="400" fill="#e6edf3" text-anchor="start" xml:space="preserve">Each topic leads to</text>
+<text x="20" y="231" font-size="16" font-weight="400" fill="#e6edf3" text-anchor="start" xml:space="preserve">one piece of material.</text>
+<path d="M303 147l-12-9v18z" fill="#9198a1"/>
+<rect x="308" y="16" width="284" height="242" fill="none" stroke="#6e7681" stroke-width="1.6"/>
+<rect x="322" y="4" width="201" height="24" fill="#0d1117"/>
+<text x="330" y="22" font-size="17" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">2 A page is hidden</text>
+<path d="M342 79V90" fill="none" stroke="#6e7681" stroke-width="2.4" stroke-dasharray="3 4"/>
+<circle cx="342" cy="68" r="9" fill="none" stroke="#6e7681" stroke-width="2.4"/>
+<text x="364" y="73" font-size="16" font-weight="400" fill="#9198a1" text-anchor="start" text-decoration="line-through" xml:space="preserve">Inertia</text>
+<path d="M342 112V123" fill="none" stroke="#6e7681" stroke-width="2.4" stroke-dasharray="3 4"/>
+<circle cx="342" cy="101" r="9" fill="none" stroke="#6e7681" stroke-width="2.4"/>
+<text x="364" y="106" font-size="16" font-weight="400" fill="#9198a1" text-anchor="start" xml:space="preserve">Friction</text>
+<rect x="333" y="125" width="18" height="18" rx="3" fill="none" stroke="#6e7681" stroke-width="2.4"/>
+<text x="364" y="139" font-size="16" font-weight="400" fill="#9198a1" text-anchor="start" xml:space="preserve">Attempt 2</text>
+<text x="326" y="208" font-size="16" font-weight="400" fill="#e6edf3" text-anchor="start" xml:space="preserve">The student can no longer</text>
+<text x="326" y="231" font-size="16" font-weight="400" fill="#e6edf3" text-anchor="start" xml:space="preserve">open it.</text>
+<path d="M609 147l-12-9v18z" fill="#9198a1"/>
+<rect x="614" y="16" width="284" height="242" fill="none" stroke="#6e7681" stroke-width="1.6"/>
+<rect x="628" y="4" width="191" height="24" fill="#0d1117"/>
+<text x="636" y="22" font-size="17" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">3 Nobody is stuck</text>
+<path d="M648 79V90" fill="none" stroke="#6e7681" stroke-width="2.4" stroke-dasharray="3 4"/>
+<circle cx="648" cy="68" r="9" fill="none" stroke="#5eead4" stroke-width="2.4"/>
+<circle cx="648" cy="68" r="3.5" fill="#5eead4"/>
+<text x="670" y="73" font-size="16" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">Friction</text>
+<rect x="639" y="92" width="18" height="18" rx="3" fill="none" stroke="#6e7681" stroke-width="2.4"/>
+<text x="670" y="106" font-size="16" font-weight="400" fill="#9198a1" text-anchor="start" xml:space="preserve">Attempt 2</text>
+<text x="632" y="208" font-size="16" font-weight="400" fill="#e6edf3" text-anchor="start" xml:space="preserve">The topic is left out,</text>
+<text x="632" y="231" font-size="16" font-weight="400" fill="#e6edf3" text-anchor="start" xml:space="preserve">the rest stays.</text>
+</g>
+</svg>

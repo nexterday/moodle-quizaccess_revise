@@ -23,8 +23,9 @@ use core_privacy\local\request\contextlist;
 use core_privacy\local\request\transform;
 use core_privacy\local\request\userlist;
 use core_privacy\local\request\writer;
-use quizaccess_revise\local\gate;
 use quizaccess_revise\local\paths;
+use quizaccess_revise\local\settings;
+use quizaccess_revise\local\store;
 use quizaccess_revise\local\verdict;
 
 /**
@@ -154,14 +155,17 @@ final class provider implements
      * @return array
      */
     private static function paths(int $quizid, int $userid): array {
-        global $DB;
-        // How a topic went in the next attempt is a result, and the quiz may hide results.
-        $last = gate::last_attempt($quizid, $userid);
-        $known = $last && verdict::of_attempt($last) !== verdict::NOTHING;
+        global $CFG, $DB;
+        require_once($CFG->dirroot . '/mod/quiz/locallib.php');
+        // How a topic went in the next attempt is a result of that attempt, and the quiz may hide it.
+        $needed = store::load($quizid)[1]->threshold === settings::FROM_TOPIC ? verdict::MARKS : verdict::CORRECTNESS;
+        $attempts = quiz_get_user_attempts($quizid, $userid, 'finished');
         $paths = [];
         $rows = $DB->get_records('quizaccess_revise_path', ['quizid' => $quizid, 'userid' => $userid], 'id', 'id, attemptid');
         foreach ($rows as $row) {
             $path = paths::find((int) $row->attemptid);
+            $later = array_filter($attempts, fn($attempt) => $attempt->id > $row->attemptid);
+            $known = $later && verdict::of_attempt(reset($later)) >= $needed;
             $better = $DB->get_records_menu('quizaccess_revise_stop', ['pathid' => $row->id], '', 'id, better');
             $stops = [];
             foreach ($path->stops as $stop) {

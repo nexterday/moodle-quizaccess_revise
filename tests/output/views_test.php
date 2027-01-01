@@ -93,6 +93,23 @@ final class views_test extends revise_testcase {
         $this->assertStringStartsWith('Hidden', $topic['materials'][1]['warning']);
     }
 
+    public function test_name_of_a_topic_is_no_template_code(): void {
+        global $DB, $OUTPUT;
+        $this->add_question($this->motion);
+        $this->add_question($this->energy);
+        $DB->set_field('question_categories', 'name', '{{#stops}}{{{topic}}}{{/stops}}', ['id' => $this->energy->id]);
+        $DB->set_field('question_categories', 'name', '<img src=x>', ['id' => $this->motion->id]);
+        $this->add_material($this->motion, $this->add_page('Sled on ice'));
+        $page = $this->open('tryout');
+        $wrong = array_map(fn($place) => array_key_first($place->questions), $page->places());
+        $html = $OUTPUT->render_from_template(
+            'quizaccess_revise/tryout',
+            (new tryout_view($page, $wrong, verdict::MARKS))->export_for_template($OUTPUT),
+        );
+        $this->assertStringContainsString('No stop for &quot;{{#stops}}', $html);
+        $this->assertStringNotContainsString('<img src=x>', $html);
+    }
+
     public function test_pages_are_refused_without_the_right(): void {
         $this->add_question($this->motion);
         $this->setUser($this->mara);
@@ -108,7 +125,7 @@ final class views_test extends revise_testcase {
         $this->add_material($this->energy, $this->add_page('Springs'));
         $this->setUser($this->teacher);
         $page = $this->open('tryout');
-        $wrong = [array_keys($page->places)[1] => (int) $question->id];
+        $wrong = [array_keys($page->places())[1] => (int) $question->id];
         $view = fn($level) => (new tryout_view($page, $wrong, $level))->export_for_template($OUTPUT);
         $this->assertSame(['Springs'], array_column($view(verdict::MARKS)['stops'], 'title'));
         $this->assertSame(['Sled on ice', 'Springs'], array_column($view(verdict::NOTHING)['stops'], 'title'));
@@ -116,10 +133,11 @@ final class views_test extends revise_testcase {
         $this->assertSame([], $view(verdict::MARKS)['gaps']);
         $this->add_question($this->gravity());
         $page = $this->open('tryout');
-        $last = $page->places[array_key_last($page->places)];
+        $last = $page->places()[array_key_last($page->places())];
         $data = (new tryout_view($page, [$last->slotid => array_key_first($last->questions)], verdict::MARKS))
             ->export_for_template($OUTPUT);
-        $this->assertSame([[], ['Gravity']], [$data['stops'], $data['gaps']]);
+        $this->assertSame([], $data['stops']);
+        $this->assertStringContainsString('"Gravity"', $data['gaps'][0]);
         $this->set_review(['reviewcorrectness' => 0]);
         $this->assertTrue($view(-1)['hidden']);
     }

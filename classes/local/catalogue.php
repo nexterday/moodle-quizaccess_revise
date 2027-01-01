@@ -107,7 +107,8 @@ final class catalogue {
      */
     public function state(int $cmid, int $part): string {
         $cm = $this->modinfo->cms[$cmid] ?? null;
-        if (!$cm || $cm->deletioninprogress) {
+        // The form offers no activity without a page and not the quiz itself, but a changed backup can name them.
+        if (!$cm || $cm->deletioninprogress || !$cm->url || (int) $cm->id === $this->quizcmid) {
             return self::MISSING;
         }
         $chosen = $part ? $this->parts_of($cm)[$part] ?? null : null;

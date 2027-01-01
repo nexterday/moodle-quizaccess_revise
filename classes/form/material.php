@@ -50,14 +50,14 @@ final class material extends \moodleform {
         $mform->setDefault('minutes', 5);
 
         $mform->addElement('text', 'start', get_string('start', 'quizaccess_revise'), ['size' => 8, 'placeholder' => '3:25']);
-        $mform->setType('start', PARAM_TEXT);
+        $mform->setType('start', PARAM_RAW_TRIMMED);
         $mform->addHelpButton('start', 'start', 'quizaccess_revise');
 
         $mform->addElement('header', 'checkheader', get_string('check', 'quizaccess_revise'));
         $mform->setExpanded('checkheader', !empty($this->_customdata['hascheck']));
         $mform->addElement('static', 'checkinfo', '', get_string('check_info', 'quizaccess_revise'));
         $mform->addElement('textarea', 'question', get_string('checkquestion', 'quizaccess_revise'), ['rows' => 2, 'cols' => 60]);
-        $mform->setType('question', PARAM_TEXT);
+        $mform->setType('question', PARAM_RAW_TRIMMED);
         $mform->addRule(
             'question',
             get_string('maximumchars', '', material_row::MAX_TEXT),
@@ -68,7 +68,7 @@ final class material extends \moodleform {
         for ($i = 0; $i < 4; $i++) {
             $label = get_string($i ? 'wronganswer' : 'rightanswer', 'quizaccess_revise');
             $mform->addElement('text', "answer$i", $label, ['size' => 50, 'maxlength' => material_row::MAX_ANSWER]);
-            $mform->setType("answer$i", PARAM_TEXT);
+            $mform->setType("answer$i", PARAM_RAW_TRIMMED);
         }
         $this->add_action_buttons();
     }

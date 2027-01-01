@@ -119,6 +119,33 @@ final class help_test extends revise_testcase {
         $this->assertSame([], $this->messages(tell_staff::class));
     }
 
+    public function test_topics_everybody_got_do_not_count_as_missed(): void {
+        global $DB;
+        $this->switch_on(settings::MASTERY);
+        $this->set_review(['reviewcorrectness' => 0, 'reviewmarks' => 0]);
+        $this->round();
+        $this->round();
+        $quiz = $DB->get_record('quiz', ['id' => $this->quiz->id]);
+        $shown = ['reviewcorrectness' => $this->quiz->reviewcorrectness, 'reviewmarks' => $this->quiz->reviewmarks];
+        $this->set_review($shown);
+        $this->round();
+        $this->assertSame([], $this->messages(tell_staff::class));
+        $this->assertNotSame($quiz->reviewmarks, $DB->get_field('quiz', 'reviewmarks', ['id' => $quiz->id]));
+    }
+
+    public function test_staff_hear_once_results_are_shown(): void {
+        $this->switch_on(settings::MASTERY);
+        $this->round();
+        $this->round();
+        $shown = ['reviewcorrectness' => $this->quiz->reviewcorrectness, 'reviewmarks' => $this->quiz->reviewmarks];
+        $this->set_review(['reviewcorrectness' => 0, 'reviewmarks' => 0]);
+        $this->round();
+        $this->assertSame([], $this->messages(tell_staff::class));
+        $this->set_review($shown);
+        $this->decide();
+        $this->assertCount(1, $this->messages(tell_staff::class));
+    }
+
     /**
      * An attempt with an essay that waits for its marks.
      *

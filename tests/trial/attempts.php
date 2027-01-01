@@ -37,9 +37,15 @@ require(__DIR__ . '/../../../../../../config.php');
 require_once($CFG->libdir . '/clilib.php');
 require_once($CFG->dirroot . '/mod/quiz/locallib.php');
 
-[$options] = cli_get_params(['right' => 50, 'only' => '', 'revise' => 0]);
+[$options] = cli_get_params([
+    'right' => 50,
+    'only' => '',
+    'revise' => 0,
+    'quiz' => 'Motion and energy',
+    'stay' => false,
+]);
 $courseid = $DB->get_field('course', 'id', ['shortname' => 'PH1'], MUST_EXIST);
-$quiz = $DB->get_record('quiz', ['course' => $courseid, 'name' => 'Motion and energy'], '*', MUST_EXIST);
+$quiz = $DB->get_record('quiz', ['course' => $courseid, 'name' => $options['quiz']], '*', MUST_EXIST);
 $students = get_enrolled_users(context_course::instance($courseid), 'mod/quiz:attempt');
 // The same answers on every site, so that two runs can be compared.
 $round = $DB->count_records('quiz_attempts', ['quiz' => $quiz->id, 'preview' => 0]);
@@ -64,6 +70,11 @@ foreach ($students as $student) {
     $attemptobj->process_submitted_actions(time(), false, $answers);
     $attemptobj->process_submit(time(), false);
     $attemptobj->process_grade_submission(time());
+    $count++;
+    if ($options['stay']) {
+        // Nobody comes back to the quiz yet, so that visit.php can measure the first visit.
+        continue;
+    }
     // Everybody comes back to the quiz page, which makes the path. Some of them go on to the material.
     $decision = (new gate($quizobj, store::of_quiz($quizobj->get_quiz()), (int) $student->id))
         ->decide($DB->get_record('quiz_attempts', ['id' => $attempt->id]), time());
@@ -77,6 +88,5 @@ foreach ($students as $student) {
     if ($decision->path && !(paths::find((int) $attempt->id))->left(fn() => true)) {
         paths::close($decision->path, path::DONE, time());
     }
-    $count++;
 }
 cli_writeln("Attempts handed in: $count");

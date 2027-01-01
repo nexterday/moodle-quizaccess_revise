@@ -47,6 +47,9 @@ final class gate {
     /** @var exemptions decisions of staff about single people */
     private readonly exemptions $exemptions;
 
+    /** @var float|null passing grade of the quiz, once it was read */
+    private ?float $pass = null;
+
     /**
      * The gate for one student.
      *
@@ -108,11 +111,13 @@ final class gate {
         }
         if ($attempt->state === quiz_attempt::SUBMITTED) {
             $opens = (int) $attempt->timefinish + self::MARKING_TIME;
-            return new decision(decision::MARKING, $this->settings->gate && $now < $opens, null, $opens);
+            $waits = $this->settings->gate && $now < $opens
+                && !$this->exemptions->is_free($this->userid, (int) $attempt->id) && $this->has_material($attempt);
+            return new decision(decision::MARKING, $waits, null, $opens);
         }
         $path = paths::find((int) $attempt->id);
         $level = verdict::of_attempt($attempt);
-        $basis = implode('-', [$level, $attempt->timemodified, $this->max_stops()]);
+        $basis = $this->basis($attempt, $level);
         if (!$path || ($path->state !== path::DONE && $path->basis !== $basis)) {
             $questions = $level === verdict::NOTHING ? [] : attempt_reader::questions($attempt);
             foreach ($questions as $question) {
@@ -161,6 +166,34 @@ final class gate {
     }
 
     /**
+     * Everything the stops of a path are made from, in short. When it changes, the path is made again.
+     *
+     * @param \stdClass $attempt the attempt
+     * @param int $level what the student may know
+     * @return string at most 40 characters
+     */
+    private function basis(\stdClass $attempt, int $level): string {
+        $quiz = $this->quizobj->get_quiz();
+        $settings = $this->settings;
+        $rules = [$settings->threshold, $settings->topicshare, $settings->topicsource];
+        if ($settings->threshold === settings::FROM_PASS && $level === verdict::MARKS) {
+            $rules = [...$rules, $this->passing_grade(), (float) $quiz->grade, (float) $quiz->sumgrades];
+        }
+        return implode('-', [$level, $attempt->timemodified, $this->max_stops(), substr(sha1(json_encode($rules)), 0, 10)]);
+    }
+
+    /**
+     * Whether the quiz has any material that could become a stop.
+     *
+     * @param \stdClass $attempt the attempt
+     * @return bool
+     */
+    private function has_material(\stdClass $attempt): bool {
+        $topics = (new topic_map((int) $attempt->quiz, $this->settings->topicsource))->stored();
+        return (bool) array_filter($topics, fn($topic) => array_filter($topic->materials, $this->is_usable(...)));
+    }
+
+    /**
      * Number of topics this student gets at most.
      *
      * @return int
@@ -188,6 +221,10 @@ final class gate {
         array $questions,
         int $now,
     ): ?path {
+        if (!$path && !$this->is_needed($attempt, $level, $questions)) {
+            // Nobody who passed has to wait for a lock.
+            return null;
+        }
         // Two windows of one person, or a reload, must not make two paths.
         $lock = \core\lock\lock_config::get_lock_factory('quizaccess_revise')->get_lock('path' . $attempt->id, 5);
         if (!$lock) {
@@ -207,7 +244,8 @@ final class gate {
                 'proof' => $begun ? $path->proof : $this->settings->proof,
                 'timeopens' => $begun ? $path->timeopens : self::opens($attempt, $this->settings),
             ], $stops);
-            if (!$path && $level !== verdict::NOTHING) {
+            // A path made while results were hidden said nothing about the person, so staff hear of it once they are shown.
+            if ($level !== verdict::NOTHING && (!$path || $path->level === verdict::NOTHING)) {
                 $this->tell_staff($attempt, array_column($stops, 0));
             }
             return paths::find((int) $attempt->id);
@@ -237,7 +275,7 @@ final class gate {
      * @return int[] topic id => how often before
      */
     public static function repeated(\stdClass $attempt, int $rounds = 1): array {
-        return array_filter(paths::before($attempt)[1], fn($count) => $count >= $rounds);
+        return array_filter(paths::before($attempt, true)[1], fn($count) => $count >= $rounds);
     }
 
     /**
@@ -289,6 +327,9 @@ final class gate {
      * @return float
      */
     private function passing_grade(): float {
+        if ($this->pass !== null) {
+            return $this->pass;
+        }
         $item = \grade_item::fetch([
             'courseid' => $this->quizobj->get_courseid(),
             'itemtype' => 'mod',
@@ -296,7 +337,8 @@ final class gate {
             'iteminstance' => $this->quizobj->get_quizid(),
             'itemnumber' => 0,
         ]);
-        return $item ? (float) $item->gradepass : 0.0;
+        $this->pass = $item ? (float) $item->gradepass : 0.0;
+        return $this->pass;
     }
 
     /**

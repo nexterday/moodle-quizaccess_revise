@@ -36,7 +36,7 @@ final class topic extends \moodleform {
     protected function definition() {
         $mform = $this->_form;
         $mform->addElement('text', 'name', get_string('topicname', 'quizaccess_revise'), ['size' => 50, 'maxlength' => 255]);
-        $mform->setType('name', PARAM_TEXT);
+        $mform->setType('name', PARAM_RAW_TRIMMED);
         $mform->addRule('name', null, 'required', null, 'client');
         $mform->addRule('name', get_string('maximumchars', '', 255), 'maxlength', 255, 'client');
         $options = array_map(fn(place $place) => s($place->number . '. ' . $place->name), $this->_customdata['places']);

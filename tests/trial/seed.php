@@ -17,7 +17,7 @@
 /**
  * Fills an empty test site with a physics course for the trial described in docs/TEST_PLAN.md.
  *
- * Usage, from the root of Moodle: php mod/quiz/accessrule/revise/tests/trial/seed.php --password=... [--people=30]
+ * Usage, from the root of Moodle: php mod/quiz/accessrule/revise/tests/trial/seed.php --password=... [--people=30] [--large]
  * Never run it on a site with real people: everybody it creates has the same password.
  *
  * @package    quizaccess_revise
@@ -37,10 +37,16 @@ define('CLI_SCRIPT', true);
 require(__DIR__ . '/../../../../../../config.php');
 require_once($CFG->libdir . '/clilib.php');
 require_once($CFG->libdir . '/testing/generator/lib.php');
-require_once($CFG->libdir . '/phpunit/classes/util.php');
+if (is_readable($CFG->dirroot . '/vendor/autoload.php')) {
+    // Moodle 5.0 needs the classes of PHPUnit for its generators.
+    require_once($CFG->dirroot . '/vendor/autoload.php');
+}
+if (!class_exists(\core\test\phpunit\phpunit_util::class)) {
+    require_once($CFG->libdir . '/phpunit/classes/util.php');
+}
 require_once($CFG->dirroot . '/mod/quiz/locallib.php');
 
-[$options] = cli_get_params(['password' => '', 'people' => 30]);
+[$options] = cli_get_params(['password' => '', 'people' => 30, 'large' => false]);
 if ($options['password'] === '') {
     cli_error('Give a password for the test people with --password=...');
 }
@@ -53,6 +59,8 @@ $course = $generator->create_course([
     'fullname' => 'Physics 1',
     'shortname' => 'PH1',
     'enablecompletion' => 1,
+    'groupmode' => SEPARATEGROUPS,
+    'groupmodeforce' => 1,
     'numsections' => 3,
 ]);
 
@@ -187,3 +195,38 @@ $give('Free fall', $film, 0, 3, 205);
 $give('Energy', $springs, 0, 6);
 $give('Work & power', $words, $work->id, 2);
 cli_writeln("Quiz: $quiz->cmid  course: $course->id  students: " . count($students));
+
+if ($options['large']) {
+    // A whole year of questions: the slowest case for reading an attempt.
+    $large = $generator->create_module('quiz', [
+        'course' => $course->id,
+        'name' => 'All of physics',
+        'section' => 3,
+        'grade' => 10,
+        'questionsperpage' => 20,
+        'preferredbehaviour' => 'deferredfeedback',
+    ]);
+    $context = context_module::instance($large->cmid);
+    $categories = [];
+    for ($i = 1; $i <= 60; $i++) {
+        $categories[$i] = $questions->create_question_category(['contextid' => $context->id, 'name' => "Chapter $i"])->id;
+    }
+    for ($i = 0; $i < 200; $i++) {
+        $question = $questions->create_question('truefalse', null, [
+            'category' => $categories[$i % 60 + 1],
+            'name' => 'Statement ' . ($i + 1),
+            'correctanswer' => (int) ($i % 2 === 0),
+        ]);
+        quiz_add_quiz_question($question->id, $large, 0, 1);
+    }
+    \mod_quiz\quiz_settings::create($large->id)->get_grade_calculator()->recompute_quiz_sumgrades();
+    store::save($large->id, true, $settings);
+    rebuild_course_cache($course->id, true);
+    $map = new topic_map($large->id, $settings->topicsource);
+    $places = places::of_quiz($large->id, $context);
+    foreach ($categories as $i => $category) {
+        $topicid = $map->ensure(0, (int) $category, $places);
+        $map->save_material(new material(0, $topicid, $springs->cmid, 0, 0, $springs->name, 5, '', []));
+    }
+    cli_writeln("Large quiz: $large->cmid");
+}

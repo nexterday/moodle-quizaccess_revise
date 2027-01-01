@@ -67,6 +67,13 @@ final class catalogue_test extends revise_testcase {
         $this->assertArrayHasKey("$book-{$chapters[0]}", $options);
     }
 
+    public function test_what_has_no_page_is_missing(): void {
+        $label = $this->getDataGenerator()->create_module('label', ['course' => $this->course->id]);
+        $catalogue = $this->catalogue_of($this->mara);
+        $this->assertSame(catalogue::MISSING, $catalogue->state((int) $label->cmid, 0));
+        $this->assertSame(catalogue::MISSING, $catalogue->state((int) $this->quiz->cmid, 0));
+    }
+
     public function test_hidden_things_are_closed_for_students(): void {
         [$book, $chapters] = $this->add_book();
         $page = $this->add_page('Sled on ice', ['visible' => 0]);
