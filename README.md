@@ -5,7 +5,7 @@
 
 A student who did badly in a quiz usually gets one thing before the next attempt: a waiting time. This quiz rule for Moodle replaces the wait with a short list of topics to look at again, each with its material.
 
-**State: in development.** Teachers can connect topics with material, students get their path, messages go out, and staff see how students get on. Backup and the privacy functions follow.
+**State: in development.** All functions are built. The trial with a full course on a running site follows before the first release.
 
 ## Requirements
 
@@ -19,6 +19,8 @@ Copy the folder to `mod/quiz/accessrule/revise` (`public/mod/quiz/accessrule/rev
 
 | You want to | Page |
 |:--|:--|
+| Use it in a quiz | [For teachers](docs/TEACHERS.md) |
+| Set it up for a site | [For administrators](docs/ADMINISTRATORS.md) |
 | Test the plugin or trace a fault | [Test plan](docs/TEST_PLAN.md) |
 | See what changed | [Changelog](CHANGELOG.md) |
 | Update a site | [Upgrading](UPGRADING.md) |

@@ -20,4 +20,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Taking topics and material over to another quiz or course. What is missing there is listed.
 - Reading an attempt: which places were missed, by how much, with category and tags of the question, also for places that draw at random and for questions that were tried again.
 - What a student may know about the result at this moment, from the review options and the gradebook.
+- Backup, restore and copies: material points to the activities of the new course, and what did not come along is marked as missing.
+- Export and deletion of personal data, for students and for staff who let somebody through.
+- Three events for the log, and a hook with which other plugins can offer material for a topic.
+- Guides for teachers and administrators.
 - Three rights: change the rules, see who revises, let somebody through.

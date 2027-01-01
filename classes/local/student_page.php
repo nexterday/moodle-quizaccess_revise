@@ -17,6 +17,7 @@
 namespace quizaccess_revise\local;
 
 use mod_quiz\quiz_settings;
+use quizaccess_revise\event\path_done;
 
 /**
  * The page with the topics of one student: who may see it, what it is about, and what a click changes.
@@ -223,6 +224,11 @@ final class student_page {
         $path = paths::find((int) $this->attempt->id);
         if ($path && !$path->left($this->gate->is_usable(...))) {
             paths::close($path, path::DONE, $this->now);
+            path_done::create([
+                'objectid' => $path->id,
+                'context' => $this->cm->context,
+                'other' => ['attemptid' => $path->attemptid],
+            ])->trigger();
         }
         return null;
     }
